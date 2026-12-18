@@ -16,17 +16,81 @@ CatsEngine.render();
 CatsEngine.bindEvents();
 
 LightingModule.apply();
-setInterval(() => LightingModule.apply(), 60000);
-
+const svgEl = document.getElementById('scene');
 const lampLayer = document.getElementById('layer-lamp');
 const firefliesLayer = document.getElementById('layer-fireflies');
 const butterflyLayer = document.getElementById('layer-butterfly');
 const plantsLayer = document.getElementById('layer-plants');
 
+const PLANT_STORE_KEY = 'salottino_plant_blooms_v1';
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function loadPlantState() {
+  const today = todayKey();
+  try {
+    const raw = localStorage.getItem(PLANT_STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.date === today && parsed.counts && typeof parsed.counts === 'object') {
+        return parsed;
+      }
+    }
+  } catch { /* ignore storage errors */ }
+  return { date: today, counts: {} };
+}
+
+function savePlantState(state) {
+  try {
+    localStorage.setItem(PLANT_STORE_KEY, JSON.stringify(state));
+  } catch { /* ignore storage errors */ }
+}
+
+let plantState = loadPlantState();
+
+function syncPlantBlooms(justBloomedId = null) {
+  const today = todayKey();
+  if (plantState.date !== today) {
+    plantState = { date: today, counts: {} };
+    savePlantState(plantState);
+  }
+  document.querySelectorAll('.plant-bloom-slot').forEach((el) => {
+    const id = el.getAttribute('data-bloom-for');
+    const count = (id && plantState.counts[id]) || 0;
+    const shouldBloom = count >= 3;
+    el.classList.toggle('is-bloomed', shouldBloom);
+    el.setAttribute('opacity', shouldBloom ? '1' : '0');
+    if (shouldBloom && id === justBloomedId) {
+      el.classList.remove('bloom-pop');
+      void el.offsetWidth;
+      el.classList.add('bloom-pop');
+    } else if (!shouldBloom) {
+      el.classList.remove('bloom-pop');
+    }
+  });
+}
+
+function toSvgPoint(clientX, clientY) {
+  const pt = svgEl.createSVGPoint();
+  pt.x = clientX;
+  pt.y = clientY;
+  const ctm = svgEl.getScreenCTM();
+  return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 225, y: 650 };
+}
+
 function syncLampCursor() {
   const canSpawn = LightingModule.getPhase() === 'night' && LightingModule.isWarmLightOn();
   lampLayer.classList.toggle('is-night-interactive', canSpawn);
 }
+
+syncPlantBlooms();
+setInterval(() => {
+  LightingModule.apply();
+  syncPlantBlooms();
+}, 60000);
 
 function spawnCandleFireflies() {
   if (LightingModule.getPhase() !== 'night' || !LightingModule.isWarmLightOn()) return;
@@ -73,20 +137,16 @@ function spawnCandleFireflies() {
 }
 
 function spawnPollenBurst(clientX, clientY) {
-  const svg = document.getElementById('scene');
-  const pt = svg.createSVGPoint();
-  pt.x = clientX;
-  pt.y = clientY;
-  const ctm = svg.getScreenCTM();
-  const svgPt = ctm ? pt.matrixTransform(ctm.inverse()) : { x: 230, y: 310 };
-  for (let i = 0; i < 7; i++) {
+  const svgPt = toSvgPoint(clientX, clientY);
+  const total = 10;
+  for (let i = 0; i < total; i++) {
     const dot = document.createElementNS(SVG_NS, 'circle');
-    dot.setAttribute('cx', (svgPt.x + (i - 3) * 4).toFixed(1));
+    dot.setAttribute('cx', (svgPt.x + (i - total / 2) * 3.8).toFixed(1));
     dot.setAttribute('cy', (svgPt.y - 6).toFixed(1));
-    dot.setAttribute('r', (1.4 + (i % 2) * 0.9).toFixed(1));
-    dot.setAttribute('fill', i % 2 === 0 ? '#fff3b0' : '#ffd2b8');
+    dot.setAttribute('r', (1.4 + (i % 2) * 0.95).toFixed(1));
+    dot.setAttribute('fill', i % 2 === 0 ? '#ffe89c' : '#ffc5ba');
     dot.classList.add('pollen-dot');
-    dot.style.setProperty('--px', `${(i - 3) * 7}px`);
+    dot.style.setProperty('--px', `${(i - total / 2) * 6.5}px`);
     firefliesLayer.appendChild(dot);
     setTimeout(() => dot.remove(), 1400);
   }
@@ -151,8 +211,18 @@ document.getElementById('light-toggle').addEventListener('click', (e) => {
   syncLampCursor();
 });
 
+let lampSingleTapTimer = null;
+let lastLampOnTapAt = 0;
+
 document.addEventListener('click', (e) => {
   markActivity();
+  const candle = e.target.closest('.interactive-candle');
+  if (candle) {
+    e.stopPropagation();
+    const key = candle.getAttribute('data-candle');
+    if (key) LightingModule.toggleCandle(key);
+    return;
+  }
   if (e.target.closest('#window-group')) {
     LightingModule.cyclePhase();
     syncLampCursor();
@@ -160,7 +230,32 @@ document.addEventListener('click', (e) => {
   }
   if (e.target.closest('#layer-lamp')) {
     e.stopPropagation();
-    spawnCandleFireflies();
+    const wasOn = LightingModule.isWarmLightOn();
+    if (!wasOn) {
+      clearTimeout(lampSingleTapTimer);
+      lastLampOnTapAt = 0;
+      const isNowOn = LightingModule.toggleLamp();
+      syncLampCursor();
+      if (isNowOn && LightingModule.getPhase() === 'night') {
+        spawnCandleFireflies();
+      }
+      return;
+    }
+
+    const now = performance.now();
+    if (now - lastLampOnTapAt < 340) {
+      clearTimeout(lampSingleTapTimer);
+      lastLampOnTapAt = 0;
+      LightingModule.toggleLamp();
+      syncLampCursor();
+    } else {
+      lastLampOnTapAt = now;
+      clearTimeout(lampSingleTapTimer);
+      lampSingleTapTimer = setTimeout(() => {
+        lastLampOnTapAt = 0;
+        spawnCandleFireflies();
+      }, 340);
+    }
     return;
   }
   const mug = e.target.closest('#layer-bookshelf g[transform*="translate(106, 0)"]');
@@ -172,9 +267,29 @@ document.addEventListener('click', (e) => {
     setTimeout(() => mug.classList.remove('steam-boost'), 3200);
     return;
   }
-  if (e.target.closest('#layer-plants')) {
+  const plantEl = e.target.closest('.interactive-plant');
+  if (plantEl) {
     e.stopPropagation();
-    spawnPollenBurst(e.clientX, e.clientY);
+    const plantId = plantEl.getAttribute('data-plant-id');
+    const today = todayKey();
+    if (plantState.date !== today) {
+      plantState = { date: today, counts: {} };
+    }
+    const prevCount = (plantId && plantState.counts[plantId]) || 0;
+    const nextCount = Math.min(3, prevCount + 1);
+    if (plantId) {
+      plantState.counts[plantId] = nextCount;
+      savePlantState(plantState);
+    }
+
+    plantEl.classList.remove('plant-tap-bounce');
+    void plantEl.offsetWidth;
+    plantEl.classList.add('plant-tap-bounce');
+
+    if (prevCount < 3 && nextCount === 3) {
+      syncPlantBlooms(plantId);
+      spawnPollenBurst(e.clientX, e.clientY);
+    }
   }
 });
 

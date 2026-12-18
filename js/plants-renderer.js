@@ -15,9 +15,14 @@ export const PlantsRenderer = (() => {
     `;
   }
 
-  function pottedFlower(x, y, scale, potColor, petalColor, centerColor, swayClass = 'bush-sway-a') {
+  function miniBloom(id, x, y, r, petalColor, centerColor, rot = 0) {
+    return `<g class="plant-bloom-slot" data-bloom-for="${id}" opacity="0">${flowerBlossom(x, y, r, petalColor, centerColor, rot)}</g>`;
+  }
+
+  function pottedFlower(x, y, scale, potColor, petalColor, centerColor, swayClass = 'bush-sway-a', plantId = '') {
+    const attr = plantId ? `class="interactive-plant" data-plant-id="${plantId}"` : '';
     return `
-      <g transform="translate(${x}, ${y}) scale(${scale})" filter="url(#shadow-sm)">
+      <g ${attr} transform="translate(${x}, ${y}) scale(${scale})" filter="url(#shadow-sm)">
         <ellipse cx="0" cy="1" rx="14" ry="3.2" fill="#2b190f" opacity="0.22" />
         <g class="${swayClass}" style="transform-origin:0px -18px;">
           <g stroke="#5b8455" stroke-width="2" stroke-linecap="round" fill="none">
@@ -30,6 +35,7 @@ export const PlantsRenderer = (() => {
           ${flowerBlossom(-12, -44, 3.2, petalColor, centerColor, 12)}
           ${flowerBlossom(0, -49, 3.6, '#fff8ee', centerColor, 0)}
           ${flowerBlossom(12, -43, 3.1, petalColor, centerColor, -18)}
+          ${plantId ? miniBloom(plantId, -5, -56, 3.8, '#ffcbc0', '#ffe382', 14) : ''}
         </g>
         <path d="M-11 0 L-9 -19 L9 -19 L11 0 Z" fill="${potColor}" />
         <rect x="-12.5" y="-22" width="25" height="4.8" rx="2.4" fill="#e59b78" opacity="0.88" />
@@ -84,7 +90,7 @@ export const PlantsRenderer = (() => {
 
   function renderPothos(x, y) {
     return `
-      <g transform="translate(${x}, ${y})" filter="url(#shadow-sm)">
+      <g class="interactive-plant" data-plant-id="pothos" transform="translate(${x}, ${y})" filter="url(#shadow-sm)">
         <ellipse cx="0" cy="1.5" rx="22" ry="4" fill="#2b190f" opacity="0.24" />
 
         <!-- Back crown stems & leaves (SVG +rot leans left, -rot leans right) -->
@@ -150,13 +156,14 @@ export const PlantsRenderer = (() => {
           ${heartLeaf(-13, -16, 16, 0.82, 'light')}
           ${heartLeaf(6, -12, -16, 0.84, 'light')}
         </g>
+        ${miniBloom('pothos', 4, -56, 3.9, '#ffd0bf', '#ffe58c', 8)}
       </g>
     `;
   }
 
   function renderSansevieria(x, y, scale = 1) {
     return `
-      <g transform="translate(${x}, ${y}) scale(${scale})" filter="url(#shadow-soft)">
+      <g class="interactive-plant" data-plant-id="sansevieria" transform="translate(${x}, ${y}) scale(${scale})" filter="url(#shadow-soft)">
         <ellipse cx="0" cy="4" rx="28" ry="6.5" fill="#2b1a0e" opacity="0.28" />
         <g class="sansevieria-sway">
           <!-- Back leaves -->
@@ -168,6 +175,11 @@ export const PlantsRenderer = (() => {
           ${snakeLeaf('sl-5', 'M-25 -43 C-36 -56 -39 -70 -35 -84 C-24 -72 -14 -56 -8 -43 Z', '#9fb48a', '#627c58', [[-54, 34, -1.5], [-68, 36, 1.5]])}
           ${snakeLeaf('sl-6', 'M11 -43 C20 -64 31 -76 34 -94 C26 -82 14 -64 4 -43 Z', '#9db288', '#5e7854', [[-55, 32, 1.6], [-70, 34, -1.6]])}
           ${snakeLeaf('sl-7', 'M5 -43 C9 -58 14 -68 20 -78 C16 -64 10 -52 1 -43 Z', '#b4c69e', '#7b956f', [[-54, 19, -1.4], [-66, 20, 1.4]])}
+          <g class="plant-bloom-slot" data-bloom-for="sansevieria" opacity="0">
+            <path d="M-2 -118 Q-6 -140 -1 -156" fill="none" stroke="#8aa379" stroke-width="1.8" stroke-linecap="round" />
+            ${flowerBlossom(-1, -157, 3.3, '#fff6e0', '#f0b85a', 10)}
+            ${flowerBlossom(-6, -146, 2.3, '#ffdfcf', '#f0b85a', -15)}
+          </g>
         </g>
         <!-- Terracotta pot matching reference -->
         ${softTerracottaPot(19, 24.5, 42, 28, 9.5)}
@@ -177,8 +189,9 @@ export const PlantsRenderer = (() => {
 
   function renderCactus(x, y, scale = 1, variant = 'shelf') {
     const isRug = variant === 'rug';
+    const plantId = isRug ? 'cactus-rug' : 'cactus-shelf';
     return `
-      <g transform="translate(${x}, ${y}) scale(${scale})" filter="url(#shadow-sm)">
+      <g class="interactive-plant" data-plant-id="${plantId}" transform="translate(${x}, ${y}) scale(${scale})" filter="url(#shadow-sm)">
         <ellipse cx="0" cy="1.6" rx="${isRug ? 16 : 14}" ry="3.6" fill="#2b190f" opacity="${isRug ? 0.26 : 0.22}" />
         <!-- Cactus body & soft arms in matching sage style -->
         <g>
@@ -224,6 +237,7 @@ export const PlantsRenderer = (() => {
             <ellipse cx="0" cy="-2" rx="2" ry="1.8" fill="#fae2cc" />
           </g>` : ''}
         </g>
+        ${miniBloom(plantId, isRug ? 12.5 : -11.5, isRug ? -54.5 : -50.8, 3.6, isRug ? '#ffe0b8' : '#ffbdc6', '#ffd26b', 18)}
         <!-- Matching soft terracotta pot -->
         ${isRug ? softTerracottaPot(10.5, 13.2, 19.5, 15.2, 5.2) : softTerracottaPot(9.5, 11.8, 18.5, 13.8, 4.8)}
       </g>
@@ -276,7 +290,7 @@ export const PlantsRenderer = (() => {
 
   function renderMonstera(x, y) {
     return `
-      <g transform="translate(${x}, ${y})" filter="url(#shadow-soft)">
+      <g class="interactive-plant" data-plant-id="monstera" transform="translate(${x}, ${y})" filter="url(#shadow-soft)">
         <g class="monstera-sway">
           <!-- Graceful clustered stems emerging from soil -->
           <g fill="none" stroke-linecap="round">
@@ -291,6 +305,10 @@ export const PlantsRenderer = (() => {
           ${monsteraLeaf('mleaf-ur', 12, -156, -42, 0.96, '#587f4f', '#3d6139', '#a8c292')}
           ${monsteraLeaf('mleaf-ll', -27, -96, 56, 0.66, '#507549', '#355633', '#96b482')}
           ${monsteraLeaf('mleaf-lr', 24, -102, -48, 0.76, '#486d44', '#2f4e2e', '#92b07e')}
+          <g class="plant-bloom-slot" data-bloom-for="monstera" opacity="0">
+            <path d="M0 -50 Q-4 -84 -2 -124" fill="none" stroke="#789668" stroke-width="2.2" stroke-linecap="round" />
+            ${flowerBlossom(-2, -126, 4.4, '#fff2e6', '#f2bd62', 12)}
+          </g>
         </g>
 
         <!-- Floor shadow + matching soft terracotta pot -->
@@ -302,8 +320,8 @@ export const PlantsRenderer = (() => {
 
   function render() {
     document.getElementById('layer-plants').innerHTML = `
-      ${pottedFlower(202, 328, 0.86, '#d4825d', '#f2b5a4', '#f7d67e', 'bush-sway-a')}
-      <g transform="translate(230, 328)" filter="url(#shadow-sm)">
+      ${pottedFlower(202, 328, 0.86, '#d4825d', '#f2b5a4', '#f7d67e', 'bush-sway-a', 'flower-win-l')}
+      <g class="interactive-plant" data-plant-id="flower-vase" transform="translate(230, 328)" filter="url(#shadow-sm)">
         <ellipse cx="0" cy="1" rx="14" ry="3.2" fill="#2b190f" opacity="0.22" />
         <g class="bush-sway-b" style="transform-origin:0px -18px;">
           <g stroke="#5b8455" stroke-width="1.8" stroke-linecap="round" fill="none">
@@ -318,16 +336,17 @@ export const PlantsRenderer = (() => {
           ${flowerBlossom(0, -57, 3.3, '#f0d598', '#9c6429')}
           ${flowerBlossom(9, -52, 3.0, '#f2b5a4', '#f7d67e')}
           ${flowerBlossom(16, -46, 2.8, '#fff8ee', '#f0b64d')}
+          ${miniBloom('flower-vase', 5, -65, 3.8, '#ffc5cc', '#ffe382', 6)}
         </g>
         <path d="M-8 0 L-10.5 -19 C-10.5 -24.5 10.5 -24.5 10.5 -19 L8 0 Z" fill="#dff2fa" fill-opacity="0.58" />
         <path d="M-8.8 -2 L-9.8 -12 Q0 -10 9.8 -12 L8.8 -2 Z" fill="#9fd0e3" fill-opacity="0.34" />
         <path d="M-6.8 -17 L-5.4 -3" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.65" />
         <ellipse cx="0" cy="-21.5" rx="9.2" ry="2.5" fill="#f4fbff" fill-opacity="0.78" />
       </g>
-      ${pottedFlower(262, 328, 0.84, '#c77758', '#f0d598', '#9c6429', 'bush-sway-a')}
-      ${pottedFlower(142, 232, 0.78, '#d4825d', '#f7cabd', '#f7d67e', 'bush-sway-b')}
+      ${pottedFlower(262, 328, 0.84, '#c77758', '#f0d598', '#9c6429', 'bush-sway-a', 'flower-win-r')}
+      ${pottedFlower(142, 232, 0.78, '#d4825d', '#f7cabd', '#f7d67e', 'bush-sway-b', 'flower-shelf-t')}
       ${renderCactus(111, 432, 1.0, 'shelf')}
-      ${pottedFlower(144, 432, 0.82, '#c77758', '#eb9f8b', '#ffe082', 'bush-sway-a')}
+      ${pottedFlower(144, 432, 0.82, '#c77758', '#eb9f8b', '#ffe082', 'bush-sway-a', 'flower-shelf-b')}
 
       ${renderPothos(142, 136)}
 

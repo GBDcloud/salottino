@@ -17,13 +17,74 @@ export const RoomRenderer = (() => {
       </g>
       <rect x="0" y="534" width="450" height="14" fill="#2b190c" opacity="0.22" />
       <g filter="url(#shadow-soft)">
-        <g stroke="#efe2d0" stroke-width="3" stroke-linecap="round" opacity="0.88">
-          <line x1="28" y1="664" x2="18" y2="664" /><line x1="22" y1="688" x2="12" y2="688" /><line x1="28" y1="712" x2="18" y2="712" />
-          <line x1="422" y1="664" x2="432" y2="664" /><line x1="428" y1="688" x2="438" y2="688" /><line x1="422" y1="712" x2="432" y2="712" />
+        <!-- Natural beige fringe tassels along both slanted edges -->
+        <g stroke="#e6d3b8" stroke-width="2.1" stroke-linecap="round" opacity="0.92">
+          <line x1="38" y1="651" x2="26" y2="651" /><line x1="36" y1="660" x2="24" y2="660" />
+          <line x1="34" y1="669" x2="22" y2="669" /><line x1="32" y1="678" x2="19" y2="678" />
+          <line x1="30" y1="687" x2="17" y2="687" /><line x1="28" y1="696" x2="15" y2="696" />
+          <line x1="26" y1="705" x2="13" y2="705" /><line x1="24" y1="714" x2="11" y2="714" />
+          <line x1="22" y1="723" x2="9" y2="723" />
+          <line x1="412" y1="651" x2="424" y2="651" /><line x1="414" y1="660" x2="426" y2="660" />
+          <line x1="416" y1="669" x2="428" y2="669" /><line x1="418" y1="678" x2="431" y2="678" />
+          <line x1="420" y1="687" x2="433" y2="687" /><line x1="422" y1="696" x2="435" y2="696" />
+          <line x1="424" y1="705" x2="437" y2="705" /><line x1="426" y1="714" x2="439" y2="714" />
+          <line x1="428" y1="723" x2="441" y2="723" />
         </g>
-        <path d="M40 644 L410 644 L428 730 L22 730 Z" fill="#ebd9c3" />
-        <path d="M58 656 L392 656 L406 718 L44 718 Z" fill="none" stroke="#c97d5b" stroke-width="3" opacity="0.62" />
-        <path d="M84 668 L366 668 L376 706 L74 706 Z" fill="none" stroke="#7d917d" stroke-width="2.2" stroke-dasharray="10 6" opacity="0.62" />
+        <!-- Outer walnut-brown border -->
+        <path d="M40 644 L410 644 L428 730 L22 730 Z" fill="#593826" />
+        <!-- Wide ornate beige guard band -->
+        <path d="M52 650 L398 650 L413 723 L37 723 Z" fill="#e6d2b6" />
+        <path d="M57 653 L393 653 L406 720 L44 720 Z" fill="none" stroke="#6e4630" stroke-width="1.2" opacity="0.72" />
+        <!-- Inner chestnut-brown field -->
+        <path d="M72 659 L378 659 L389 713 L61 713 Z" fill="#754b34" />
+        <path d="M76 661 L374 661 L384 711 L66 711 Z" fill="none" stroke="#e8d5bc" stroke-width="1.2" opacity="0.75" />
+        <!-- Corner spandrels -->
+        <path d="M76 661 L108 661 L71 679 Z" fill="#e2cbb0" opacity="0.82" />
+        <path d="M374 661 L342 661 L379 679 Z" fill="#e2cbb0" opacity="0.82" />
+        <path d="M66 711 L104 711 L71 693 Z" fill="#e2cbb0" opacity="0.82" />
+        <path d="M384 711 L346 711 L379 693 Z" fill="#e2cbb0" opacity="0.82" />
+        <!-- Repeating Persian geometric diamonds along top & bottom borders -->
+        <g fill="#6b442f" opacity="0.85">
+          <polygon points="88,652 94,655 88,658 82,655" /><polygon points="116,652 122,655 116,658 110,655" />
+          <polygon points="144,652 150,655 144,658 138,655" /><polygon points="172,652 178,655 172,658 166,655" />
+          <polygon points="200,652 206,655 200,658 194,655" /><polygon points="225,652 231,655 225,658 219,655" />
+          <polygon points="250,652 256,655 250,658 244,655" /><polygon points="278,652 284,655 278,658 272,655" />
+          <polygon points="306,652 312,655 306,658 300,655" /><polygon points="334,652 340,655 334,658 328,655" />
+          <polygon points="362,652 368,655 362,658 356,655" />
+          <polygon points="80,715 86,718 80,721 74,718" /><polygon points="109,715 115,718 109,721 103,718" />
+          <polygon points="138,715 144,718 138,721 132,718" /><polygon points="167,715 173,718 167,721 161,718" />
+          <polygon points="196,715 202,718 196,721 190,718" /><polygon points="225,715 231,718 225,721 219,718" />
+          <polygon points="254,715 260,718 254,721 248,718" /><polygon points="283,715 289,718 283,721 277,718" />
+          <polygon points="312,715 318,718 312,721 306,718" /><polygon points="341,715 347,718 341,721 335,718" />
+          <polygon points="370,715 376,718 370,721 364,718" />
+        </g>
+        <!-- Repeating side border diamonds -->
+        <g fill="#7a4e36" opacity="0.82">
+          <polygon points="62,665 67,669 62,673 57,669" /><polygon points="58,681 63,685 58,689 53,685" />
+          <polygon points="54,698 59,702 54,706 49,702" />
+          <polygon points="388,665 393,669 388,673 383,669" /><polygon points="392,681 397,685 392,689 387,685" />
+          <polygon points="396,698 401,702 396,706 391,702" />
+        </g>
+        <!-- Fine side ornamental rosette dots -->
+        <g fill="#e6d2b6" opacity="0.65">
+          <circle cx="132" cy="686" r="2.2" /><circle cx="144" cy="686" r="1.4" /><circle cx="120" cy="686" r="1.4" />
+          <circle cx="132" cy="676" r="1.4" /><circle cx="132" cy="696" r="1.4" />
+          <circle cx="318" cy="686" r="2.2" /><circle cx="306" cy="686" r="1.4" /><circle cx="330" cy="686" r="1.4" />
+          <circle cx="318" cy="676" r="1.4" /><circle cx="318" cy="696" r="1.4" />
+        </g>
+        <!-- Central Persian medallion -->
+        <g transform="translate(225, 686)">
+          <polygon points="0,-20 56,0 0,20 -56,0" fill="#e6d2b6" stroke="#472b1d" stroke-width="1.2" />
+          <polygon points="0,-15 41,0 0,15 -41,0" fill="#593725" />
+          <polygon points="0,-10 26,0 0,10 -26,0" fill="#f0e1cc" />
+          <polygon points="0,-5 12,0 0,5 -12,0" fill="#7c4e35" />
+          <circle cx="0" cy="0" r="2.1" fill="#f5e9d7" />
+          <circle cx="-48" cy="0" r="1.8" fill="#e6d2b6" /><circle cx="48" cy="0" r="1.8" fill="#e6d2b6" />
+        </g>
+        <!-- Subtle dashed border thread -->
+        <path d="M84 665 L366 665 L376 707 L74 707 Z" fill="none" stroke="#dcc3a3" stroke-width="1.1" stroke-dasharray="6 4" opacity="0.48" />
+        <!-- Soft aged woven sheen -->
+        <path d="M40 644 L410 644 L428 730 L22 730 Z" fill="url(#rug-sheen-grad)" pointer-events="none" />
       </g>
     `;
 
@@ -119,7 +180,7 @@ export const RoomRenderer = (() => {
         <g class="curtain-left"><path d="M182 119 L224 119 C218 205 212 280 206 382 L176 382 Z" fill="url(#curtain-grad)" /></g>
         <g class="curtain-right"><path d="M336 119 L378 119 C382 204 382 292 384 382 L354 382 Z" fill="url(#curtain-grad)" /></g>
         <rect x="184" y="328" width="192" height="16" rx="6" fill="url(#wood-frame-grad)" />
-        <g transform="translate(324, 328)" filter="url(#shadow-sm)">
+        <g class="interactive-candle" data-candle="window" transform="translate(324, 328)" filter="url(#shadow-sm)">
           <circle class="candle-glow light-transition" cx="0" cy="-26" r="32" fill="url(#candle-halo)" opacity="0" pointer-events="none" />
           <rect x="-8.5" y="-19" width="17" height="19" rx="5" fill="url(#wax-grad)" />
           <g class="candle-flame light-transition" transform="translate(0, -23)" opacity="0">
@@ -147,7 +208,7 @@ export const RoomRenderer = (() => {
         <rect x="28" y="144" width="134" height="288" rx="8" fill="#5e4029" />
         <rect x="25" y="232" width="140" height="11" rx="4.5" fill="#9c704f" />
         <rect x="25" y="330" width="140" height="11" rx="4.5" fill="#9c704f" />
-        <g transform="translate(56, 136)" filter="url(#shadow-sm)">
+        <g class="interactive-candle" data-candle="shelf" transform="translate(56, 136)" filter="url(#shadow-sm)">
           <circle class="candle-glow light-transition" cx="0" cy="-24" r="30" fill="url(#candle-halo)" opacity="0" pointer-events="none" />
           <rect x="-7.5" y="-18" width="15" height="18" rx="4.5" fill="url(#wax-grad)" />
           <g class="candle-flame light-transition" transform="translate(0, -22)" opacity="0">
@@ -155,11 +216,51 @@ export const RoomRenderer = (() => {
           </g>
         </g>
         <g transform="translate(34, 330)">
-          <rect x="0" y="-68" width="14" height="68" rx="4" fill="#d47d66" />
-          <rect x="16" y="-58" width="12" height="58" rx="3.5" fill="#84a695" />
-          <rect x="30" y="-74" width="17" height="74" rx="4" fill="#e6bf73" />
-          <rect x="52" y="-44" width="30" height="44" rx="5" fill="#9c704f" />
-          <rect x="57" y="-39" width="20" height="30" rx="3" fill="#dcebf2" />
+          <!-- Book 1: tall terracotta clothbound -->
+          <g>
+            <rect x="0" y="-70" width="12.5" height="70" rx="2" fill="#b8644f" />
+            <rect x="0" y="-70" width="3.2" height="70" rx="1.4" fill="#d4846d" opacity="0.52" />
+            <rect x="9.5" y="-70" width="3" height="70" rx="1" fill="#823e2d" opacity="0.4" />
+            <rect x="1.2" y="-72" width="10" height="2.4" rx="0.8" fill="#efe3cf" />
+            <line x1="0.8" y1="-60" x2="11.7" y2="-60" stroke="#e9cb88" stroke-width="1.3" opacity="0.85" />
+            <line x1="0.8" y1="-56.5" x2="11.7" y2="-56.5" stroke="#e9cb88" stroke-width="0.9" opacity="0.72" />
+            <line x1="0.8" y1="-11" x2="11.7" y2="-11" stroke="#e9cb88" stroke-width="1.2" opacity="0.82" />
+            <rect x="2.6" y="-45" width="7.3" height="16" rx="1" fill="#f0dfc6" opacity="0.78" />
+            <line x1="6.25" y1="-42" x2="6.25" y2="-32" stroke="#8a4736" stroke-width="1" opacity="0.65" />
+          </g>
+          <!-- Book 2: sage paperback -->
+          <g>
+            <rect x="13" y="-58" width="10.5" height="58" rx="1.8" fill="#6f8f7e" />
+            <rect x="13" y="-58" width="2.6" height="58" rx="1" fill="#92b3a1" opacity="0.48" />
+            <rect x="21" y="-58" width="2.5" height="58" rx="0.8" fill="#496356" opacity="0.42" />
+            <rect x="14" y="-59.8" width="8.5" height="2" rx="0.6" fill="#f3e8d7" />
+            <rect x="13.5" y="-48" width="9.5" height="6" fill="#e8dfd0" opacity="0.75" />
+            <line x1="14" y1="-15" x2="22.5" y2="-15" stroke="#f0e5d1" stroke-width="1" opacity="0.72" />
+          </g>
+          <!-- Book 3: thick ochre hardcover -->
+          <g>
+            <rect x="24" y="-75" width="15" height="75" rx="2.2" fill="#d3a958" />
+            <rect x="24" y="-75" width="3.8" height="75" rx="1.5" fill="#ecd08e" opacity="0.52" />
+            <rect x="35.5" y="-75" width="3.5" height="75" rx="1.2" fill="#9b732d" opacity="0.38" />
+            <rect x="25.5" y="-77.2" width="12" height="2.6" rx="0.8" fill="#f5ecdd" />
+            <rect x="24.6" y="-65" width="13.8" height="2.2" fill="#7c5222" opacity="0.42" />
+            <line x1="24.8" y1="-61" x2="38.2" y2="-61" stroke="#fff3d1" stroke-width="1" opacity="0.7" />
+            <ellipse cx="31.5" cy="-39" rx="3.4" ry="5.5" fill="#f6ead2" opacity="0.76" />
+            <line x1="24.8" y1="-13" x2="38.2" y2="-13" stroke="#7c5222" stroke-width="1.6" opacity="0.42" />
+            <line x1="24.8" y1="-9.5" x2="38.2" y2="-9.5" stroke="#fff3d1" stroke-width="0.9" opacity="0.68" />
+          </g>
+          <!-- Book 4: slightly leaning slate volume -->
+          <g transform="translate(39.5, 0) rotate(7 0 0)">
+            <rect x="0" y="-61" width="9" height="61" rx="1.6" fill="#6d8194" />
+            <rect x="0" y="-61" width="2.2" height="61" rx="1" fill="#97abc0" opacity="0.45" />
+            <rect x="1" y="-62.8" width="7" height="2" rx="0.6" fill="#f2e8d9" />
+            <line x1="0.8" y1="-50" x2="8.2" y2="-50" stroke="#ebd7a7" stroke-width="1.1" opacity="0.8" />
+            <line x1="0.8" y1="-12" x2="8.2" y2="-12" stroke="#ebd7a7" stroke-width="1.1" opacity="0.8" />
+          </g>
+          <!-- Framed photo -->
+          <rect x="53" y="-44" width="30" height="44" rx="5" fill="#9c704f" />
+          <rect x="58" y="-39" width="20" height="30" rx="3" fill="#dcebf2" />
+          <!-- Steaming mug -->
           <g transform="translate(106, 0)">
             <path d="M-10 0 L-12 -24 L12 -24 L10 0 Z" fill="#f5ebe0" />
             <path d="M12 -19 C19 -19 19 -7 12 -7" fill="none" stroke="#e3d5c3" stroke-width="3.2" stroke-linecap="round" />
@@ -168,9 +269,44 @@ export const RoomRenderer = (() => {
           </g>
         </g>
         <g transform="translate(36, 432)">
-          <rect x="0" y="-56" width="16" height="56" rx="4" fill="#92a8ba" />
-          <rect x="18" y="-64" width="13" height="64" rx="3.5" fill="#c9846b" />
-          <rect x="33" y="-48" width="18" height="48" rx="4" fill="#a8b895" />
+          <!-- Book 1: dusty blue hardcover -->
+          <g>
+            <rect x="0" y="-58" width="13.5" height="58" rx="2" fill="#6f8699" />
+            <rect x="0" y="-58" width="3.2" height="58" rx="1.2" fill="#97aec2" opacity="0.5" />
+            <rect x="10.5" y="-58" width="3" height="58" rx="1" fill="#465969" opacity="0.4" />
+            <rect x="1.2" y="-60" width="11" height="2.2" rx="0.7" fill="#f3e8d7" />
+            <line x1="0.8" y1="-49" x2="12.7" y2="-49" stroke="#e8cf97" stroke-width="1.2" opacity="0.82" />
+            <rect x="3" y="-38" width="7.5" height="14" rx="1" fill="#efe2cd" opacity="0.78" />
+            <line x1="0.8" y1="-10" x2="12.7" y2="-10" stroke="#e8cf97" stroke-width="1.2" opacity="0.8" />
+          </g>
+          <!-- Book 2: tall warm rust volume -->
+          <g>
+            <rect x="14" y="-66" width="10.5" height="66" rx="1.8" fill="#a85e4b" />
+            <rect x="14" y="-66" width="2.6" height="66" rx="1" fill="#cc806b" opacity="0.48" />
+            <rect x="22" y="-66" width="2.5" height="66" rx="0.8" fill="#73392b" opacity="0.42" />
+            <rect x="15" y="-68" width="8.5" height="2.2" rx="0.7" fill="#f5ecdd" />
+            <line x1="14.8" y1="-56" x2="23.8" y2="-56" stroke="#f0d7a0" stroke-width="1" opacity="0.8" />
+            <line x1="19.2" y1="-46" x2="19.2" y2="-24" stroke="#f2e4ce" stroke-width="1.2" stroke-linecap="round" opacity="0.65" />
+            <line x1="14.8" y1="-12" x2="23.8" y2="-12" stroke="#f0d7a0" stroke-width="1" opacity="0.78" />
+          </g>
+          <!-- Book 3: muted olive hardcover -->
+          <g>
+            <rect x="25" y="-52" width="14.5" height="52" rx="2" fill="#829470" />
+            <rect x="25" y="-52" width="3.5" height="52" rx="1.2" fill="#a7ba94" opacity="0.48" />
+            <rect x="36.2" y="-52" width="3.3" height="52" rx="1" fill="#576649" opacity="0.4" />
+            <rect x="26.5" y="-54" width="11.5" height="2.2" rx="0.7" fill="#f5ecdd" />
+            <rect x="27.5" y="-42" width="9.5" height="12" rx="1" fill="#f2e7d5" opacity="0.8" />
+            <line x1="25.8" y1="-9" x2="38.8" y2="-9" stroke="#e9cf96" stroke-width="1.1" opacity="0.78" />
+          </g>
+          <!-- Book 4: leaning cream-linen pocket book -->
+          <g transform="translate(40, 0) rotate(8 0 0)">
+            <rect x="0" y="-56" width="9.5" height="56" rx="1.6" fill="#d9c6aa" />
+            <rect x="0" y="-56" width="2.4" height="56" rx="1" fill="#efe2cd" opacity="0.6" />
+            <rect x="7.4" y="-56" width="2.1" height="56" rx="0.8" fill="#a68f70" opacity="0.4" />
+            <rect x="1" y="-57.8" width="7.5" height="2" rx="0.6" fill="#f7f0e4" />
+            <rect x="1" y="-46" width="7.5" height="6" fill="#8f5a46" opacity="0.75" />
+            <line x1="1" y1="-11" x2="8.5" y2="-11" stroke="#8f5a46" stroke-width="1" opacity="0.65" />
+          </g>
         </g>
       </g>
     `;
@@ -201,7 +337,7 @@ export const RoomRenderer = (() => {
       <g transform="translate(52, 650)" filter="url(#shadow-soft)">
         <path d="M-18 6 L-22 36 M18 6 L22 36" stroke="#6b4b34" stroke-width="5" stroke-linecap="round" />
         <ellipse cx="0" cy="4" rx="28" ry="8.5" fill="url(#wood-frame-grad)" />
-        <g transform="translate(0, 2)">
+        <g class="interactive-candle" data-candle="table" transform="translate(0, 2)">
           <circle class="candle-glow light-transition" cx="0" cy="-22" r="30" fill="url(#candle-halo)" opacity="0" pointer-events="none" />
           <rect x="-8" y="-18" width="16" height="18" rx="5" fill="url(#wax-grad)" />
           <g class="candle-flame light-transition" transform="translate(0, -22)" opacity="0">
@@ -210,8 +346,25 @@ export const RoomRenderer = (() => {
         </g>
       </g>
       <g transform="translate(324, 650)" filter="url(#shadow-soft)">
-        <path d="M-40 4 L-44 26 C-44 37 44 37 44 26 L40 4 Z" fill="#b89878" />
-        <ellipse cx="0" cy="4" rx="42" ry="13" fill="#d9be9e" />
+        <ellipse cx="0" cy="29" rx="44" ry="9" fill="#2b190f" opacity="0.24" />
+        <!-- Woven dark-red & sky-blue body -->
+        <path d="M-40 4 L-44 26 C-44 37 44 37 44 26 L40 4 Z" fill="url(#pouf-weave-pat)" />
+        <path d="M-40 4 L-44 26 C-44 37 44 37 44 26 L40 4 Z" fill="url(#pouf-shade-grad)" />
+        <!-- Braided rim cord seam -->
+        <path d="M-41.2 4.8 C-41.2 19 41.2 19 41.2 4.8" fill="none" stroke="#52161c" stroke-width="2.4" />
+        <path d="M-41 4.6 C-41 18.6 41 18.6 41 4.6" fill="none" stroke="#b3dbee" stroke-width="1.15" stroke-dasharray="3.5 3.5" />
+        <!-- Woven top cushion with plush highlight & center button -->
+        <ellipse cx="0" cy="4" rx="42" ry="13" fill="url(#pouf-weave-pat)" />
+        <ellipse cx="0" cy="4" rx="42" ry="13" fill="url(#pouf-top-shade)" />
+        <ellipse cx="0" cy="4" rx="42" ry="13" fill="none" stroke="#5c1b22" stroke-width="1.2" opacity="0.7" />
+        <!-- Subtle stitched radial folds & center tuft -->
+        <g stroke="#4f171d" stroke-width="0.9" opacity="0.32">
+          <line x1="-26" y1="0" x2="26" y2="8" />
+          <line x1="-26" y1="8" x2="26" y2="0" />
+          <line x1="0" y1="-6.5" x2="0" y2="14.5" />
+        </g>
+        <ellipse cx="0" cy="4" rx="4.2" ry="2" fill="#59181f" />
+        <ellipse cx="-0.8" cy="3.6" rx="2.2" ry="0.9" fill="#9bcce3" opacity="0.75" />
       </g>
       <g transform="translate(262, 634)" filter="url(#shadow-sm)">
         <ellipse cx="0" cy="2" rx="26" ry="5" fill="#2b1a0e" opacity="0.24" />

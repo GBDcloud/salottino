@@ -20,14 +20,19 @@ export const CatsEngine = (() => {
   ];
 
   let catState = 'sleep', spotIndex = 0, catPos = { x: 152, y: 540, facing: 1 };
-  let isJumping = false, isStretching = false, catSleepTimer = null;
+  let isJumping = false, isStretching = false, isCatWalking = false, isCatHiding = false;
+  let catSleepTimer = null, catAutoTimer = null;
   let catMood = 'sleep';
 
   let kittenState = 'sleep', kittenSpotIdx = 0, kittenPos = { x: 92, y: 218, facing: 1 };
-  let isKittenJumping = false, isKittenStretching = false, kittenSleepTimer = null;
+  let isKittenJumping = false, isKittenStretching = false, isKittenWalking = false, isKittenHiding = false;
+  let kittenSleepTimer = null;
   let kittenMood = 'sleep';
   let kittenAutoTimer = null;
   let interactCooldownUntil = 0;
+
+  let isCatRolling = false, isKittenRolling = false;
+  let catClickCycle = 0, kittenClickCycle = 0;
 
   // Tail animation states (smoothly lerped per frame for organic motion)
   const TAIL_PRESETS = {
@@ -148,6 +153,12 @@ export const CatsEngine = (() => {
           c2x: 20 + cCurve.c2x * 0.25, c2y: -12 + cCurve.c2y * 0.15,
           ex: 8 + cCurve.ex * 0.28, ey: -18 + cCurve.ey * 0.22
         });
+      } else if (isCatRolling) {
+        applyTailPath('cat-tail-belly', 'cat-tail-belly-tip', -26, 9, -1, 0.85, {
+          c1x: 12 + cCurve.c1x * 0.22, c1y: 2,
+          c2x: 22 + cCurve.c2x * 0.26, c2y: -4 + cCurve.c2y * 0.2,
+          ex: 24 + cCurve.ex * 0.22, ey: -10 + cCurve.ey * 0.2
+        });
       } else if (isStretching) {
         applyTailPath('cat-tail-stretch', 'cat-tail-stretch-tip', 22, -10, 1, 1.0, cCurve);
       } else if (isJumping) {
@@ -162,6 +173,12 @@ export const CatsEngine = (() => {
           c1x: 14 + kCurve.c1x * 0.25, c1y: 2,
           c2x: 18 + kCurve.c2x * 0.28, c2y: -10 + kCurve.c2y * 0.16,
           ex: 7 + kCurve.ex * 0.28, ey: -14 + kCurve.ey * 0.2
+        });
+      } else if (isKittenRolling) {
+        applyTailPath('kitten-tail-belly', null, 20, 8, 1, 0.8, {
+          c1x: 11 + kCurve.c1x * 0.24, c1y: 2,
+          c2x: 19 + kCurve.c2x * 0.28, c2y: -3 + kCurve.c2y * 0.22,
+          ex: 21 + kCurve.ex * 0.22, ey: -8 + kCurve.ey * 0.2
         });
       } else if (isKittenStretching) {
         applyTailPath('kitten-tail-stretch', null, 17, -4, 1, 0.88, kCurve);
@@ -199,7 +216,7 @@ export const CatsEngine = (() => {
   function render() {
     document.getElementById('layer-cats').innerHTML = `
       <g id="kitten-root" transform="translate(92, 218)" filter="url(#shadow-sm)">
-        <ellipse id="kitten-shadow" cx="0" cy="12" rx="34" ry="6.5" fill="#d9c6b0" opacity="0.62" />
+        <ellipse id="kitten-shadow" cx="0" cy="12" rx="25" ry="4.8" fill="#3a2618" opacity="0.2" />
         <g id="kitten-body-scale">
           <g id="kitten-pose-sleep" class="kitten-breathing">
             <path id="kitten-tail-sleep" d="M18 8 C34 10 36 -2 24 -7" fill="none" stroke="#686f78" stroke-width="6.5" stroke-linecap="round" />
@@ -263,6 +280,39 @@ export const CatsEngine = (() => {
                 <path d="M-6.6 0.2 Q-4 -2 -1.4 0.2 M2.4 0.2 Q5 -2 7.6 0.2" fill="none" stroke="#303236" stroke-width="1.5" stroke-linecap="round" />
               </g>
               <circle cx="0.5" cy="3.5" r="1.5" fill="#d9a6a6" />
+            </g>
+          </g>
+          <g id="kitten-pose-belly" style="display:none;">
+            <path id="kitten-tail-belly" d="M20 8 C31 10 38 6 41 -1" fill="none" stroke="#686f78" stroke-width="5.6" stroke-linecap="round" />
+            <!-- Fluffy back resting flat on the surface -->
+            <ellipse cx="2" cy="7.5" rx="20" ry="7.6" fill="url(#cat-grey-3d)" />
+            <!-- Soft lighter belly facing up -->
+            <ellipse cx="2" cy="4.2" rx="14.5" ry="5.2" fill="#d6dce2" />
+            <ellipse cx="2" cy="3.8" rx="9" ry="3.2" fill="#e6ebef" opacity="0.85" />
+            <!-- Cute curled paws waving gently up in the air -->
+            <g id="kitten-belly-paws">
+              <path d="M-8 1.5 Q-10 -6 -6 -8.5" fill="none" stroke="#858c94" stroke-width="4.4" stroke-linecap="round" />
+              <circle cx="-6" cy="-8.8" r="2.2" fill="#a2a9b1" />
+              <circle cx="-6" cy="-9.2" r="1.1" fill="#e4b2b2" />
+              <path d="M-1.5 1 Q-2 -7.5 1.5 -9.5" fill="none" stroke="#969da6" stroke-width="4.2" stroke-linecap="round" />
+              <circle cx="1.6" cy="-9.7" r="2.1" fill="#b4bac2" />
+              <circle cx="1.6" cy="-10.1" r="1.05" fill="#e4b2b2" />
+              <path d="M10.5 2 Q11.5 -4.8 8.5 -7" fill="none" stroke="#808790" stroke-width="4.5" stroke-linecap="round" />
+              <circle cx="8.2" cy="-7.2" r="2.2" fill="#9ea5ad" />
+              <circle cx="8.2" cy="-7.5" r="1.05" fill="#e4b2b2" />
+              <path d="M15.5 3.5 Q18 -2.8 15.2 -5.4" fill="none" stroke="#9198a1" stroke-width="4.2" stroke-linecap="round" />
+              <circle cx="15" cy="-5.6" r="2.1" fill="#adb4bc" />
+              <circle cx="15" cy="-5.9" r="1.0" fill="#e4b2b2" />
+            </g>
+            <!-- Cozy tilted head resting on the floor -->
+            <g transform="translate(-17, 5) rotate(-18)">
+              <path d="M-8 -3 L-11 -13 L-1 -7 Z" fill="url(#cat-grey-3d)" />
+              <path d="M2 -7 L9 -13 L10 -3 Z" fill="#6d747d" />
+              <ellipse cx="0" cy="0" rx="10.2" ry="8.2" fill="url(#cat-grey-3d)" />
+              <path d="M-5.8 -0.6 Q-3.4 -3.2 -1.2 -0.6 M1.6 -0.6 Q4 -3.2 6.2 -0.6" fill="none" stroke="#303236" stroke-width="1.45" stroke-linecap="round" />
+              <circle cx="-5.5" cy="2.6" r="1.6" fill="#e6a8aa" opacity="0.45" />
+              <circle cx="6.2" cy="2.6" r="1.6" fill="#e6a8aa" opacity="0.45" />
+              <circle cx="0.2" cy="2.2" r="1.3" fill="#d9a6a6" />
             </g>
           </g>
           <g id="kitten-pose-jump" style="display:none;">
@@ -364,6 +414,42 @@ export const CatsEngine = (() => {
               <circle cx="1.2" cy="3.5" r="1.8" fill="#e6a69c" />
             </g>
           </g>
+          <g id="pose-belly" style="display:none;">
+            <path id="cat-tail-belly" d="M-26 9 C-38 11 -46 6 -50 -1" fill="none" stroke="url(#cat-brown-3d)" stroke-width="7.2" stroke-linecap="round" />
+            <circle id="cat-tail-belly-tip" cx="-50" cy="-1" r="3.8" fill="url(#cat-white-3d)" />
+            <!-- Soft white/brown body resting flat on its back -->
+            <ellipse cx="0" cy="7.2" rx="27" ry="10.2" fill="url(#cat-white-3d)" />
+            <path d="M-24 6 C-26 14 -12 17 -2 15 C-10 12 -18 8 -24 6 Z" fill="url(#cat-brown-3d)" opacity="0.88" />
+            <path d="M22 4 C26 12 16 17 6 15 C14 11 19 8 22 4 Z" fill="url(#cat-brown-3d)" opacity="0.88" />
+            <!-- Cozy fluffy cream belly facing up -->
+            <ellipse cx="-1" cy="2.8" rx="18" ry="6.2" fill="#fffdf8" />
+            <ellipse cx="-1" cy="2.2" rx="11.5" ry="3.6" fill="#fff7eb" opacity="0.9" />
+            <!-- Cute curled paws up in the air -->
+            <g id="cat-belly-paws">
+              <path d="M-16 2.5 Q-19 -6 -14.5 -8.5" fill="none" stroke="#ebe2d5" stroke-width="5.6" stroke-linecap="round" />
+              <circle cx="-14.2" cy="-8.8" r="2.8" fill="#fffdf8" />
+              <circle cx="-14.2" cy="-9.2" r="1.4" fill="#e6a69c" />
+              <path d="M-9 1 Q-10.5 -8 -6.5 -10.5" fill="none" stroke="url(#cat-white-3d)" stroke-width="5.4" stroke-linecap="round" />
+              <circle cx="-6.3" cy="-10.8" r="2.7" fill="#fffdf8" />
+              <circle cx="-6.3" cy="-11.2" r="1.3" fill="#e6a69c" />
+              <path d="M6.5 1 Q7.5 -7.5 11.2 -9.8" fill="none" stroke="#ebe2d5" stroke-width="5.6" stroke-linecap="round" />
+              <circle cx="11.5" cy="-10.1" r="2.7" fill="#fffdf8" />
+              <circle cx="11.5" cy="-10.5" r="1.3" fill="#e6a69c" />
+              <path d="M13 2.5 Q15.5 -5 18.8 -7.2" fill="none" stroke="url(#cat-white-3d)" stroke-width="5.4" stroke-linecap="round" />
+              <circle cx="19" cy="-7.4" r="2.6" fill="#fffdf8" />
+              <circle cx="19" cy="-7.8" r="1.25" fill="#e6a69c" />
+            </g>
+            <!-- Happy head resting sideways on the right -->
+            <g transform="translate(24, 4.5) rotate(16)">
+              <path d="M-11 -4 L-14 -17 L-1 -8 Z" fill="url(#cat-brown-3d)" />
+              <path d="M2 -8 L12 -17 L13 -4 Z" fill="url(#cat-brown-3d)" />
+              <ellipse cx="0" cy="0" rx="13" ry="10" fill="url(#cat-white-3d)" />
+              <path d="M-7 -0.8 Q-4 -3.6 -1 -0.8 M2.2 -0.8 Q5.2 -3.6 8.2 -0.8" fill="none" stroke="#3a2d24" stroke-width="1.75" stroke-linecap="round" />
+              <circle cx="-7" cy="3.2" r="2" fill="#e6a69c" opacity="0.45" />
+              <circle cx="8" cy="3.2" r="2" fill="#e6a69c" opacity="0.45" />
+              <circle cx="0.6" cy="2.9" r="1.65" fill="#e6a69c" />
+            </g>
+          </g>
           <g id="pose-jump" style="display:none;">
             <path id="cat-tail-jump" d="M-24 -2 C-39 -2 -48 -10 -53 -17" fill="none" stroke="url(#cat-brown-3d)" stroke-width="7.4" stroke-linecap="round" />
             <circle id="cat-tail-jump-tip" cx="-53" cy="-17" r="4.1" fill="url(#cat-white-3d)" />
@@ -433,6 +519,8 @@ export const CatsEngine = (() => {
     const poseSleep = document.getElementById('pose-sleep');
     const poseStretch = document.getElementById('pose-stretch');
     const poseActive = document.getElementById('pose-active');
+    const poseBelly = document.getElementById('pose-belly');
+    const catBellyPaws = document.getElementById('cat-belly-paws');
     const poseJump = document.getElementById('pose-jump');
     const zzzGroup = document.getElementById('zzz-group');
     const catHead = document.getElementById('cat-head-group');
@@ -448,6 +536,8 @@ export const CatsEngine = (() => {
     const kittenSleep = document.getElementById('kitten-pose-sleep');
     const kittenStretch = document.getElementById('kitten-pose-stretch');
     const kittenAwake = document.getElementById('kitten-pose-awake');
+    const kittenBelly = document.getElementById('kitten-pose-belly');
+    const kittenBellyPaws = document.getElementById('kitten-belly-paws');
     const kittenJump = document.getElementById('kitten-pose-jump');
     const kittenFrontPaw = document.getElementById('kitten-front-paw');
     const kittenZzz = document.getElementById('kitten-zzz');
@@ -532,6 +622,7 @@ export const CatsEngine = (() => {
       catMood = 'stretch';
       poseSleep.style.display = 'none';
       poseActive.style.display = 'none';
+      poseBelly.style.display = 'none';
       poseJump.style.display = 'none';
       poseStretch.style.display = 'block';
       poseStretch.classList.remove('is-stretching');
@@ -554,6 +645,7 @@ export const CatsEngine = (() => {
       kittenMood = 'stretch';
       kittenSleep.style.display = 'none';
       kittenAwake.style.display = 'none';
+      kittenBelly.style.display = 'none';
       kittenJump.style.display = 'none';
       kittenStretch.style.display = 'block';
       kittenStretch.classList.remove('is-stretching');
@@ -608,7 +700,7 @@ export const CatsEngine = (() => {
         poseAwakeEl.style.display = 'none';
         poseJumpEl.style.display = 'block';
         setMood('jump');
-        if (shadowEl) shadowEl.style.opacity = isKitten ? '0.24' : '0.09';
+        if (shadowEl) shadowEl.style.opacity = '0';
 
         const duration = Math.min(780, Math.max(460, 400 + dist * 0.95));
         const arc = Math.min(130, Math.max(44, dist * 0.24 + Math.abs(dy) * 0.35 + 24));
@@ -638,7 +730,7 @@ export const CatsEngine = (() => {
       const land = () => {
         poseJumpEl.style.display = 'none';
         poseAwakeEl.style.display = 'block';
-        if (shadowEl) shadowEl.style.opacity = isKitten ? '0.62' : '0.22';
+        if (shadowEl) shadowEl.style.opacity = isKitten ? '0.2' : '0.22';
         const endScale = end.facing;
         setMood('happy');
 
@@ -722,7 +814,7 @@ export const CatsEngine = (() => {
     const maybeTriggerInteraction = () => {
       const now = Date.now();
       if (now < interactCooldownUntil) return;
-      if (isJumping || isKittenJumping || isStretching || isKittenStretching) return;
+      if (isJumping || isKittenJumping || isStretching || isKittenStretching || isCatRolling || isKittenRolling) return;
 
       const dist = Math.hypot(catPos.x - kittenPos.x, catPos.y - kittenPos.y);
       if (dist > 88) return;
@@ -820,15 +912,332 @@ export const CatsEngine = (() => {
       resetKittenSleep();
     };
 
+    const catsLayer = document.getElementById('layer-cats');
+    const catsBehindLayer = document.getElementById('layer-cats-behind');
+
+    const moveToLayer = (el, behind) => {
+      if (!el || !catsLayer || !catsBehindLayer) return;
+      const target = behind ? catsBehindLayer : catsLayer;
+      if (el.parentNode !== target) target.appendChild(el);
+    };
+
+    const ensureAwakeVisible = (isKitten) => {
+      if (isKitten) {
+        moveToLayer(kittenRoot, false);
+        isKittenHiding = false;
+        isKittenWalking = false;
+        kittenRoot.classList.remove('is-stretching');
+        isKittenStretching = false;
+        kittenSleep.style.display = 'none';
+        kittenStretch.style.display = 'none';
+        kittenBelly.style.display = 'none';
+        kittenJump.style.display = 'none';
+        kittenZzz.style.display = 'none';
+        kittenAwake.style.display = 'block';
+        kittenState = 'awake';
+        if (kittenShadow) kittenShadow.style.opacity = '0.2';
+      } else {
+        moveToLayer(catRoot, false);
+        isCatHiding = false;
+        isCatWalking = false;
+        catRoot.classList.remove('is-stretching');
+        isStretching = false;
+        poseSleep.style.display = 'none';
+        poseStretch.style.display = 'none';
+        poseBelly.style.display = 'none';
+        poseJump.style.display = 'none';
+        zzzGroup.style.display = 'none';
+        poseActive.style.display = 'block';
+        catState = 'awake';
+        if (catShadow) catShadow.style.opacity = '0.22';
+      }
+    };
+
+    // Smooth walking with cute bouncy stride & subtle body pitch
+    const walkEntity = ({ start, end, isKitten, speed = 78, setTransform, onCancelCheck, onDone }) => {
+      const dx = end.x - start.x;
+      const dy = end.y - start.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 4) { onDone && onDone(); return; }
+      const duration = Math.min(2600, Math.max(420, (dist / speed) * 1000));
+      const facing = isKitten ? (dx >= 0 ? -1 : 1) : (dx >= 0 ? 1 : -1);
+      const t0 = performance.now();
+      if (isKitten) { isKittenWalking = true; kittenMood = 'curious'; }
+      else { isCatWalking = true; catMood = 'curious'; }
+
+      const step = (now) => {
+        if (onCancelCheck && onCancelCheck()) {
+          if (isKitten) isKittenWalking = false;
+          else isCatWalking = false;
+          return;
+        }
+        const t = Math.min((now - t0) / duration, 1);
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const x = start.x + dx * ease;
+        const y = start.y + dy * ease;
+        const phase = (now - t0) * 0.018;
+        const bob = Math.abs(Math.sin(phase)) * (isKitten ? 3.2 : 2.6);
+        const rock = Math.sin(phase) * (isKitten ? 3.8 : 2.8);
+        setTransform(x, y - bob, facing, 1, rock);
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          if (isKitten) {
+            isKittenWalking = false;
+            kittenPos = { x: end.x, y: end.y, facing: end.facing ?? facing };
+            setTransform(kittenPos.x, kittenPos.y, kittenPos.facing, 1, 0);
+            kittenMood = 'idle';
+          } else {
+            isCatWalking = false;
+            catPos = { x: end.x, y: end.y, facing: end.facing ?? facing };
+            setTransform(catPos.x, catPos.y, catPos.facing, 1, 0);
+            catMood = 'idle';
+          }
+          onDone && onDone();
+        }
+      };
+      requestAnimationFrame(step);
+    };
+
+    const HIDE_SPOTS_KITTEN = [
+      { approach: { x: 344, y: 616, facing: -1 }, peek: { x: 378, y: 558, facing: 1 }, returnSpot: { x: 324, y: 636, facing: -1 }, bubble: 'buu!' },
+      { approach: { x: 324, y: 642, facing: -1 }, peek: { x: 324, y: 626, facing: 1 }, returnSpot: { x: 215, y: 690, facing: 1 }, bubble: 'psst!' },
+      { approach: { x: 152, y: 446, facing: -1 }, peek: { x: 152, y: 432, facing: -1 }, returnSpot: { x: 152, y: 428, facing: -1 }, bubble: 'cucù!' }
+    ];
+
+    const HIDE_SPOTS_CAT = [
+      { approach: { x: 152, y: 442, facing: -1 }, peek: { x: 152, y: 432, facing: -1 }, returnSpot: { x: 152, y: 428, facing: -1 } },
+      { approach: { x: 324, y: 642, facing: -1 }, peek: { x: 324, y: 628, facing: -1 }, returnSpot: { x: 324, y: 636, facing: -1 } }
+    ];
+
+    const playKittenHideSeek = (onDone) => {
+      if (isKittenJumping || isKittenStretching || isKittenHiding || isKittenWalking || isKittenRolling) return;
+      const pick = HIDE_SPOTS_KITTEN[Math.floor(Math.random() * HIDE_SPOTS_KITTEN.length)];
+      ensureAwakeVisible(true);
+      jumpKittenTo(pick.approach, null, () => {
+        isKittenHiding = true;
+        moveToLayer(kittenRoot, true);
+        if (kittenShadow) kittenShadow.style.opacity = '0';
+        const t0 = performance.now();
+        const duckDown = (now) => {
+          if (!isKittenHiding) return;
+          const p = Math.min((now - t0) / 520, 1);
+          const ease = 1 - Math.pow(1 - p, 2);
+          const x = pick.approach.x + (pick.peek.x - pick.approach.x) * ease;
+          const y = pick.approach.y + (pick.peek.y - pick.approach.y) * ease;
+          setKittenTransform(x, y, pick.peek.facing, 1, 0);
+          if (p < 1) {
+            requestAnimationFrame(duckDown);
+          } else {
+            kittenMood = 'curious';
+            setTimeout(() => {
+              if (!isKittenHiding) return;
+              // Shy little peek up!
+              setKittenTransform(pick.peek.x, pick.peek.y - 8, -pick.peek.facing, 1, 0);
+              showKittenBubble(pick.bubble);
+              setTimeout(() => {
+                if (!isKittenHiding) return;
+                // Duck back briefly, then pop right back out into the room!
+                setKittenTransform(pick.peek.x, pick.peek.y + 4, pick.peek.facing, 1, 0);
+                setTimeout(() => {
+                  if (!isKittenHiding) return;
+                  moveToLayer(kittenRoot, false);
+                  isKittenHiding = false;
+                  if (kittenShadow) kittenShadow.style.opacity = '0.2';
+                  kittenPos = { x: pick.approach.x, y: pick.approach.y, facing: pick.approach.facing };
+                  jumpKittenTo(pick.returnSpot, null, () => {
+                    kittenLookAround();
+                    onDone && onDone();
+                  });
+                }, 900);
+              }, 1150);
+            }, 1400);
+          }
+        };
+        requestAnimationFrame(duckDown);
+      });
+    };
+
+    const playCatHideSeek = (onDone) => {
+      if (isJumping || isStretching || isCatHiding || isCatWalking) return;
+      const pick = HIDE_SPOTS_CAT[Math.floor(Math.random() * HIDE_SPOTS_CAT.length)];
+      ensureAwakeVisible(false);
+      isCatHiding = true;
+      moveToLayer(catRoot, true);
+      if (catShadow) catShadow.style.opacity = '0';
+      const t0 = performance.now();
+      const slideIn = (now) => {
+        if (!isCatHiding) return;
+        const p = Math.min((now - t0) / 560, 1);
+        const x = catPos.x + (pick.peek.x - catPos.x) * p;
+        const y = catPos.y + (pick.peek.y - catPos.y) * p;
+        setCatTransform(x, y, pick.peek.facing, 1, 0);
+        if (p < 1) {
+          requestAnimationFrame(slideIn);
+        } else {
+          setTimeout(() => {
+            if (!isCatHiding) return;
+            setCatTransform(pick.peek.x, pick.peek.y - 9, -pick.peek.facing, 1, 0);
+            showBubble('miao?');
+            setTimeout(() => {
+              if (!isCatHiding) return;
+              moveToLayer(catRoot, false);
+              isCatHiding = false;
+              if (catShadow) catShadow.style.opacity = '0.22';
+              catPos = { ...pick.returnSpot };
+              setCatTransform(catPos.x, catPos.y, catPos.facing, 1, 0);
+              catLookAround();
+              onDone && onDone();
+            }, 1500);
+          }, 1600);
+        }
+      };
+      requestAnimationFrame(slideIn);
+    };
+
+    // Only allow tummy-up flops on wide flat surfaces (Persian rug, sofa seat, flat shelf)
+    const isOnFlatSurface = (isKitten, pos) => {
+      if (pos.y >= 672) return true; // Persian rug / floor
+      if (pos.y >= 530 && pos.y <= 550 && pos.x >= 96 && pos.x <= 214) return true; // sofa cushion seat
+      if (isKitten && pos.y >= 214 && pos.y <= 224 && pos.x >= 72 && pos.x <= 128) return true; // flat bookshelf
+      return false;
+    };
+
+    // Cozy grounded tummy-up flop on flat surfaces (or gentle purr cuddle on narrow perches)
+    const playRollEntity = ({ isKitten, pos, setTransform, eyesOpen, eyesClosed, pawEl, bubbleFn, onDone }) => {
+      ensureAwakeVisible(isKitten);
+      if (isKitten) {
+        if (isKittenRolling) return;
+        isKittenRolling = true;
+        kittenMood = 'playful';
+      } else {
+        if (isCatRolling) return;
+        isCatRolling = true;
+        catMood = 'purr';
+      }
+
+      const flat = isOnFlatSurface(isKitten, pos);
+      const awakeEl = isKitten ? kittenAwake : poseActive;
+      const bellyEl = isKitten ? kittenBelly : poseBelly;
+      const bellyPawsEl = isKitten ? kittenBellyPaws : catBellyPaws;
+      const shadowEl = isKitten ? kittenShadow : catShadow;
+      const baseShadowRx = isKitten ? 25 : 33;
+      const baseShadowOpacity = isKitten ? 0.2 : 0.22;
+
+      spawnHearts(pos.x, pos.y - (isKitten ? 26 : 34), 2);
+      if (flat) {
+        bubbleFn(isKitten
+          ? ['coccole!', 'mrrp ♥', 'prrr~'][Math.floor(Math.random() * 3)]
+          : ['prrr ♥', 'coccole!', 'miao~'][Math.floor(Math.random() * 3)]);
+      } else {
+        bubbleFn(isKitten
+          ? ['mrrp ♥', 'prrr~'][Math.floor(Math.random() * 2)]
+          : ['prrr ♥', 'miao~'][Math.floor(Math.random() * 2)]);
+        blinkEyes(eyesOpen, eyesClosed, 440);
+        if (pawEl) {
+          pawEl.classList.remove('kitten-paw-bat');
+          void pawEl.offsetWidth;
+          pawEl.classList.add('kitten-paw-bat');
+        }
+      }
+
+      const dur = flat ? 1480 : 620;
+      const t0 = performance.now();
+      let swappedToBelly = false;
+      let swappedBack = false;
+
+      const step = (now) => {
+        const p = Math.min((now - t0) / dur, 1);
+
+        if (!flat) {
+          // Gentle cozy purr & sway on narrow perches (armrest, backrest, pouf, shelf edge)
+          const sway = Math.sin(p * Math.PI * 2.5) * 4.5 * (1 - p);
+          const sqY = 1 - Math.sin(p * Math.PI) * 0.08;
+          const sqX = 1 + Math.sin(p * Math.PI) * 0.05;
+          setTransform(pos.x, pos.y + Math.sin(p * Math.PI) * 1.5, sqX * pos.facing, sqY, sway);
+        } else if (p < 0.14) {
+          // Soft crouch before flopping onto back
+          const e = p / 0.14;
+          const sqX = 1 + 0.12 * e;
+          const sqY = 1 - 0.18 * e;
+          setTransform(pos.x, pos.y + 3.2 * e, sqX * pos.facing, sqY, -6 * e * pos.facing);
+        } else if (p < 0.86) {
+          if (!swappedToBelly) {
+            swappedToBelly = true;
+            awakeEl.style.display = 'none';
+            bellyEl.style.display = 'block';
+            if (shadowEl) shadowEl.setAttribute('rx', String(baseShadowRx + 5));
+          }
+          const w = (p - 0.14) / 0.72;
+          const settle = Math.min(1, w / 0.16);
+          const wiggle = Math.sin(w * Math.PI * 3.5);
+          const angle = wiggle * 5.2 * settle;
+          const offsetX = wiggle * 2.2 * settle;
+          const offsetY = 2.5 + Math.sin(w * Math.PI * 4) * 0.8;
+          const sqX = 1 + 0.04 * Math.sin(w * Math.PI * 3);
+          const sqY = 1 - 0.03 * Math.sin(w * Math.PI * 3);
+          if (bellyPawsEl) {
+            const pawTilt = Math.sin(w * Math.PI * 6) * 4.2;
+            const pawShiftY = Math.cos(w * Math.PI * 6) * 1.2;
+            bellyPawsEl.setAttribute('transform', `translate(0, ${pawShiftY.toFixed(2)}) rotate(${pawTilt.toFixed(2)})`);
+          }
+          setTransform(pos.x + offsetX, pos.y + offsetY, sqX * pos.facing, sqY, angle);
+        } else {
+          if (!swappedBack) {
+            swappedBack = true;
+            bellyEl.style.display = 'none';
+            if (bellyPawsEl) bellyPawsEl.removeAttribute('transform');
+            awakeEl.style.display = 'block';
+            if (shadowEl) {
+              shadowEl.setAttribute('rx', String(baseShadowRx));
+              shadowEl.style.opacity = String(baseShadowOpacity);
+            }
+            blinkEyes(eyesOpen, eyesClosed, 220);
+          }
+          const r = (p - 0.86) / 0.14;
+          const hop = Math.sin(r * Math.PI);
+          setTransform(pos.x, pos.y - hop * 4.5, (1 - 0.05 * hop) * pos.facing, 1 + 0.07 * hop, 0);
+        }
+
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          if (flat) {
+            bellyEl.style.display = 'none';
+            if (bellyPawsEl) bellyPawsEl.removeAttribute('transform');
+            awakeEl.style.display = 'block';
+            if (shadowEl) {
+              shadowEl.setAttribute('rx', String(baseShadowRx));
+              shadowEl.style.opacity = String(baseShadowOpacity);
+            }
+          }
+          setTransform(pos.x, pos.y, pos.facing, 1, 0);
+          if (isKitten) {
+            isKittenRolling = false;
+            kittenMood = 'happy';
+            setTimeout(() => { if (kittenMood === 'happy') kittenMood = 'idle'; }, 900);
+          } else {
+            isCatRolling = false;
+            catMood = 'happy';
+            setTimeout(() => { if (catMood === 'happy') catMood = 'idle'; }, 900);
+          }
+          onDone && onDone();
+        }
+      };
+      requestAnimationFrame(step);
+    };
+
     const resetCatSleep = () => {
       clearTimeout(catSleepTimer);
       catSleepTimer = setTimeout(() => {
-        if (isJumping || isStretching) return resetCatSleep();
+        if (isJumping || isStretching || isCatWalking || isCatHiding || isCatRolling) return resetCatSleep();
         const sleepNow = () => {
+          moveToLayer(catRoot, false);
           catState = 'sleep';
           catMood = 'sleep';
           poseStretch.style.display = 'none';
           poseActive.style.display = 'none';
+          poseBelly.style.display = 'none';
           poseJump.style.display = 'none';
           poseSleep.style.display = 'block';
           zzzGroup.style.display = 'block';
@@ -837,19 +1246,21 @@ export const CatsEngine = (() => {
         };
         if (spotIndex !== 0) jumpTo(0, sleepNow);
         else sleepNow();
-      }, 16000);
+      }, 19000);
     };
 
     const resetKittenSleep = () => {
       clearTimeout(kittenSleepTimer);
       kittenSleepTimer = setTimeout(() => {
-        if (isKittenJumping || isKittenStretching) return resetKittenSleep();
+        if (isKittenJumping || isKittenStretching || isKittenWalking || isKittenHiding || isKittenRolling) return resetKittenSleep();
         const sleepNow = () => {
+          moveToLayer(kittenRoot, false);
           kittenState = 'sleep';
           kittenMood = 'sleep';
           kittenSpotIdx = 0;
           kittenStretch.style.display = 'none';
           kittenAwake.style.display = 'none';
+          kittenBelly.style.display = 'none';
           kittenJump.style.display = 'none';
           kittenSleep.style.display = 'block';
           kittenZzz.style.display = 'block';
@@ -864,13 +1275,57 @@ export const CatsEngine = (() => {
       }, 18000);
     };
 
-    // Autonomous lively grey kitten routine! (More active, visits the other cat & explores)
+    // Gentle autonomous big cat routine: occasional waking, walking on the rug & peeking from behind furniture
+    const scheduleCatLife = (delayMs) => {
+      clearTimeout(catAutoTimer);
+      catAutoTimer = setTimeout(() => {
+        const isNight = document.body.classList.contains('phase-night');
+        if (isNight || isJumping || isStretching || isCatWalking || isCatHiding || isCatRolling) {
+          return scheduleCatLife(12000 + Math.random() * 6000);
+        }
+        if (catState === 'sleep') {
+          if (Math.random() < 0.42) {
+            catState = 'awake';
+            zzzGroup.style.display = 'none';
+            showBubble('miao~');
+            playCatStretch(() => {
+              catLookAround();
+              resetCatSleep();
+            });
+          }
+          return scheduleCatLife(16000 + Math.random() * 8000);
+        }
+        const roll = Math.random();
+        if (roll < 0.28) {
+          playCatHideSeek(() => resetCatSleep());
+        } else if (roll < 0.65 && catPos.y > 650) {
+          // Stroll gently across the Persian rug!
+          const tx = 145 + Math.random() * 140;
+          walkEntity({
+            start: { ...catPos },
+            end: { x: tx, y: 690, facing: tx >= catPos.x ? 1 : -1 },
+            isKitten: false,
+            speed: 58,
+            setTransform: setCatTransform,
+            onCancelCheck: () => isJumping || isCatHiding || isCatRolling,
+            onDone: () => resetCatSleep()
+          });
+        } else if (roll < 0.85) {
+          const next = (spotIndex + 1) % SPOTS.length;
+          jumpTo(next, () => { catLookAround(); resetCatSleep(); });
+        }
+        scheduleCatLife(14000 + Math.random() * 9000);
+      }, delayMs);
+    };
+    scheduleCatLife(11000);
+
+    // Autonomous lively grey kitten routine! (Walks, plays hide-and-seek, visits the other cat & explores)
     const scheduleKittenLife = (delayMs) => {
       clearTimeout(kittenAutoTimer);
       kittenAutoTimer = setTimeout(() => {
         const isNight = document.body.classList.contains('phase-night');
-        if (isKittenJumping || isKittenStretching || isJumping || isStretching) {
-          return scheduleKittenLife(3000);
+        if (isKittenJumping || isKittenStretching || isKittenWalking || isKittenHiding || isKittenRolling || isJumping || isStretching) {
+          return scheduleKittenLife(3200);
         }
 
         if (isNight) {
@@ -885,7 +1340,6 @@ export const CatsEngine = (() => {
         }
 
         if (kittenState === 'sleep') {
-          // Wake up, do a realistic stretch, then prepare to roam or visit the other cat!
           kittenState = 'awake';
           kittenSleep.style.display = 'none';
           kittenZzz.style.display = 'none';
@@ -898,14 +1352,31 @@ export const CatsEngine = (() => {
           return;
         }
 
-        // While awake: high chance to visit the big cat and interact, otherwise hop around the room!
+        const roll = Math.random();
         const distToCat = Math.hypot(catPos.x - kittenPos.x, catPos.y - kittenPos.y);
-        if (distToCat > 88 && Math.random() < 0.55) {
+        if (roll < 0.24) {
+          // Playful hide-and-seek behind plants/pouf/chair!
+          playKittenHideSeek(() => resetKittenSleep());
+        } else if (roll < 0.54 && kittenPos.y >= 655 && kittenPos.y <= 715) {
+          // Walk playfully across the Persian rug!
+          const tx = 135 + Math.random() * 195;
+          walkEntity({
+            start: { ...kittenPos },
+            end: { x: tx, y: 690, facing: tx >= kittenPos.x ? -1 : 1 },
+            isKitten: true,
+            speed: 82,
+            setTransform: setKittenTransform,
+            onCancelCheck: () => isKittenJumping || isKittenHiding || isKittenRolling,
+            onDone: () => {
+              kittenLookAround();
+              resetKittenSleep();
+            }
+          });
+        } else if (distToCat > 88 && roll < 0.78) {
           const target = companionSpotForBigCat();
           showKittenBubble(['hop!', 'miao!', 'prrr'][Math.floor(Math.random() * 3)]);
           jumpKittenTo(target, null, () => resetKittenSleep());
         } else if (distToCat <= 88 && Math.random() < 0.5) {
-          // Trigger another playful tail moment or hop nearby
           interactCooldownUntil = 0;
           maybeTriggerInteraction();
         } else {
@@ -951,7 +1422,7 @@ export const CatsEngine = (() => {
     catRoot.addEventListener('click', (e) => {
       e.preventDefault();
       if (catLongPressFired) { catLongPressFired = false; return; }
-      if (isJumping || isStretching) return;
+      if (isJumping || isStretching || isCatRolling) return;
       if (catState === 'sleep') {
         catState = 'awake';
         zzzGroup.style.display = 'none';
@@ -959,9 +1430,23 @@ export const CatsEngine = (() => {
         playCatStretch(() => catLookAround());
         resetCatSleep();
       } else {
-        const next = (spotIndex + 1) % SPOTS.length;
-        showBubble(['hop!', 'miao ♥', 'prrr', 'zoom!'][next % 4]);
-        jumpTo(next, () => { catLookAround(); resetCatSleep(); });
+        catClickCycle += 1;
+        if (catClickCycle % 2 === 1) {
+          playRollEntity({
+            isKitten: false,
+            pos: catPos,
+            setTransform: setCatTransform,
+            eyesOpen: catEyesOpen,
+            eyesClosed: catEyesClosed,
+            pawEl: null,
+            bubbleFn: showBubble,
+            onDone: () => resetCatSleep()
+          });
+        } else {
+          const next = (spotIndex + 1) % SPOTS.length;
+          showBubble(['hop!', 'miao ♥', 'prrr', 'zoom!'][next % 4]);
+          jumpTo(next, () => { catLookAround(); resetCatSleep(); });
+        }
       }
     });
 
@@ -995,7 +1480,7 @@ export const CatsEngine = (() => {
       e.preventDefault();
       e.stopPropagation();
       if (kittenLongPressFired) { kittenLongPressFired = false; return; }
-      if (isKittenJumping || isKittenStretching) return;
+      if (isKittenJumping || isKittenStretching || isKittenRolling) return;
 
       kittenTapStreak += 1;
       clearTimeout(kittenStreakReset);
@@ -1024,20 +1509,34 @@ export const CatsEngine = (() => {
         resetKittenSleep();
         scheduleKittenLife(5200);
       } else {
-        // Alternate between visiting the big cat directly and exploring room spots!
-        const distToCat = Math.hypot(catPos.x - kittenPos.x, catPos.y - kittenPos.y);
-        if (distToCat > 88 && (kittenSpotIdx % 2 === 0)) {
-          showKittenBubble('miao~');
-          jumpKittenTo(companionSpotForBigCat(), null, () => resetKittenSleep());
-        } else {
-          const nextIdx = (kittenSpotIdx + 1) % KITTEN_SPOTS.length;
-          showKittenBubble(['hop!', 'prrr', 'zoom!'][nextIdx % 3]);
-          jumpKittenTo(KITTEN_SPOTS[nextIdx], nextIdx, () => {
-            kittenLookAround();
-            resetKittenSleep();
+        kittenClickCycle += 1;
+        if (kittenClickCycle % 2 === 1) {
+          playRollEntity({
+            isKitten: true,
+            pos: kittenPos,
+            setTransform: setKittenTransform,
+            eyesOpen: kittenEyesOpen,
+            eyesClosed: kittenEyesClosed,
+            pawEl: kittenFrontPaw,
+            bubbleFn: showKittenBubble,
+            onDone: () => resetKittenSleep()
           });
+          scheduleKittenLife(7500);
+        } else {
+          const distToCat = Math.hypot(catPos.x - kittenPos.x, catPos.y - kittenPos.y);
+          if (distToCat > 88 && (kittenSpotIdx % 2 === 0)) {
+            showKittenBubble('miao~');
+            jumpKittenTo(companionSpotForBigCat(), null, () => resetKittenSleep());
+          } else {
+            const nextIdx = (kittenSpotIdx + 1) % KITTEN_SPOTS.length;
+            showKittenBubble(['hop!', 'prrr', 'zoom!'][nextIdx % 3]);
+            jumpKittenTo(KITTEN_SPOTS[nextIdx], nextIdx, () => {
+              kittenLookAround();
+              resetKittenSleep();
+            });
+          }
+          scheduleKittenLife(7500);
         }
-        scheduleKittenLife(7500);
       }
     });
   }

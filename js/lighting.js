@@ -85,6 +85,8 @@ export const LightingModule = (() => {
   let mode = 'auto';
   let lastWeatherDay = todayKey();
   let weather = dailyWeatherForKey(lastWeatherDay, phaseFromHour(new Date().getHours()));
+  let lampManual = null;
+  let candleStates = { window: null, shelf: null, table: null };
 
   function phaseFromHour(hour) {
     if (hour >= 5 && hour < 8) return 'dawn';
@@ -203,8 +205,15 @@ export const LightingModule = (() => {
     setAttr('window-clouds', 'opacity', cloudsOpacity);
     setAttr('night-sky-details', 'opacity', p.nightOpacity);
 
-    // Narrower, softer cozy lamp glow pool at night
-    setAttr('lamp-glow', 'opacity', p.lampGlow);
+    // Narrower, softer cozy lamp glow pool at night (respects manual toggle in any phase)
+    const effectiveLamp = lampManual === false
+      ? '0'
+      : (lampManual === true ? (phase === 'night' ? '0.78' : '0.82') : p.lampGlow);
+    const effectiveShade = lampManual === false
+      ? '#d8cab8'
+      : (lampManual === true ? '#ffebc2' : p.lampShade);
+    root.style.setProperty('--lamp-strength', effectiveLamp);
+    setAttr('lamp-glow', 'opacity', effectiveLamp);
     if (phase === 'night') {
       setAttr('lamp-glow', 'cy', '94');
       setAttr('lamp-glow', 'rx', '105');
@@ -214,15 +223,21 @@ export const LightingModule = (() => {
       setAttr('lamp-glow', 'rx', '116');
       setAttr('lamp-glow', 'ry', '148');
     }
-    setAttr('lamp-shade', 'fill', p.lampShade);
+    setAttr('lamp-shade', 'fill', effectiveShade);
     setAttr('evening-tint', 'fill', p.eveningColor);
     setAttr('evening-tint', 'opacity', p.eveningTint);
     setAttr('dust-group', 'opacity', isRain ? '0.15' : p.dustOpacity);
     setAttr('rim-stop-1', 'stop-color', p.beamColor);
     setAttr('rim-stop-1', 'stop-opacity', phase === 'night' ? '0.42' : '0.72');
 
-    document.querySelectorAll('.candle-flame, .candle-glow').forEach((el) => {
-      el.setAttribute('opacity', p.candlesOn);
+    // Individual candle ON/OFF overrides
+    document.querySelectorAll('.interactive-candle').forEach((candle) => {
+      const key = candle.getAttribute('data-candle');
+      const override = key ? candleStates[key] : null;
+      const strength = override === false ? '0' : (override === true ? '1' : p.candlesOn);
+      candle.querySelectorAll('.candle-flame, .candle-glow').forEach((el) => {
+        el.setAttribute('opacity', strength);
+      });
     });
 
     setAttr('window-frost', 'opacity', (isSnow && phase === 'night') ? '0.88' : '0');
@@ -235,12 +250,40 @@ export const LightingModule = (() => {
     const baseCandle = parseFloat(styles.getPropertyValue('--candle-strength')) || 0;
 
     setAttr('lamp-glow', 'opacity', isDimmed ? (baseLamp * 0.45).toFixed(2) : String(baseLamp));
-    document.querySelectorAll('.candle-glow').forEach((el) => {
-      el.setAttribute('opacity', isDimmed ? (baseCandle * 0.55).toFixed(2) : String(baseCandle));
+    document.querySelectorAll('.interactive-candle').forEach((candle) => {
+      const key = candle.getAttribute('data-candle');
+      const override = key ? candleStates[key] : null;
+      const cBase = override === false ? 0 : (override === true ? 1 : baseCandle);
+      candle.querySelectorAll('.candle-glow').forEach((el) => {
+        el.setAttribute('opacity', isDimmed ? (cBase * 0.55).toFixed(2) : String(cBase));
+      });
     });
   }
 
+  function toggleLamp() {
+    const phase = getPhase();
+    const isCurrentlyOn = lampManual !== null
+      ? lampManual
+      : parseFloat(PALETTES[phase].lampGlow) > 0.25;
+    lampManual = !isCurrentlyOn;
+    apply();
+    return lampManual;
+  }
+
+  function toggleCandle(key) {
+    if (!Object.prototype.hasOwnProperty.call(candleStates, key)) return false;
+    const phase = getPhase();
+    const isCurrentlyOn = candleStates[key] !== null
+      ? candleStates[key]
+      : parseFloat(PALETTES[phase].candlesOn) > 0.1;
+    candleStates[key] = !isCurrentlyOn;
+    apply();
+    return candleStates[key];
+  }
+
   function cyclePhase() {
+    lampManual = null;
+    candleStates = { window: null, shelf: null, table: null };
     if (weather === 'snow') {
       const idx = SNOW_MODES.indexOf(getPhase());
       mode = SNOW_MODES[(idx + 1) % SNOW_MODES.length];
@@ -268,5 +311,5 @@ export const LightingModule = (() => {
     return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lamp-strength')) > 0.25;
   }
 
-  return { apply, cyclePhase, cycleWeather, getPhase, isWarmLightOn, setNightRefugeDim };
+  return { apply, cyclePhase, cycleWeather, getPhase, isWarmLightOn, setNightRefugeDim, toggleLamp, toggleCandle };
 })();
