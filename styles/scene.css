@@ -160,6 +160,8 @@ svg#scene {
   stroke-width: 0.9;
   stroke: #d4e8f7;
 }
+body.phase-night .rain-drop { stroke: #c2daf6; }
+body.phase-night .rain-drop.rain-bg { stroke: #90b0d6; }
 #window-rain { opacity: 0; transition: opacity 0.55s ease; }
 .weather-rain #window-rain { opacity: 1; }
 .weather-rain .rain-drop { animation: rainFall 0.85s linear infinite; }
@@ -293,13 +295,6 @@ svg#scene {
   100% { opacity: 0; transform: translate(var(--drift-x-3, 10px), -138px) scale(0.25); }
 }
 .firefly-dot { animation: fireflyRise var(--dur, 6.4s) ease-out var(--delay, 0s) forwards; }
-
-@keyframes pollenBurst {
-  0%   { opacity: 0; transform: translate(0, 0) scale(0.5); }
-  25%  { opacity: 0.95; transform: translate(var(--px, 8px), -16px) scale(1.1); }
-  100% { opacity: 0; transform: translate(calc(var(--px, 8px) * 1.6), -38px) scale(0.2); }
-}
-.pollen-dot { animation: pollenBurst 1.35s ease-out forwards; }
 
 @keyframes bloomPop {
   0%   { opacity: 0; transform: scale(0.15) rotate(-18deg); }

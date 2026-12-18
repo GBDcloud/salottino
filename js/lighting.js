@@ -78,7 +78,7 @@ export const LightingModule = (() => {
     const r = ((h >>> 0) % 100) / 100;
     const pool = phase === 'day'
       ? (r < 0.45 ? 'clear' : r < 0.72 ? 'rain' : 'snow')
-      : (r < 0.60 ? 'clear' : 'snow');
+      : (r < 0.48 ? 'clear' : r < 0.76 ? 'rain' : 'snow');
     return pool;
   }
 
@@ -101,11 +101,7 @@ export const LightingModule = (() => {
 
   function enforceWeatherConstraints() {
     let phase = getPhase();
-    if (weather === 'rain' && phase !== 'day') {
-      mode = 'day';
-      phase = 'day';
-    }
-    if (weather === 'snow' && phase !== 'day' && phase !== 'night') {
+    if ((weather === 'rain' || weather === 'snow') && phase !== 'day' && phase !== 'night') {
       mode = 'day';
       phase = 'day';
     }
@@ -129,7 +125,7 @@ export const LightingModule = (() => {
     const p = PALETTES[phase];
     const root = document.documentElement;
 
-    const isRain = weather === 'rain' && phase === 'day';
+    const isRain = weather === 'rain' && (phase === 'day' || phase === 'night');
     const isSnow = weather === 'snow' && (phase === 'day' || phase === 'night');
 
     let sunOpacity = p.sunOpacity;
@@ -141,11 +137,19 @@ export const LightingModule = (() => {
 
     if (isRain) {
       sunOpacity = '0';
-      beamOpacity = '0.08';
-      sky1 = '#6d8294';
-      sky2 = '#96aab8';
-      sky3 = '#c5d3de';
-      cloudsOpacity = '0.95';
+      if (phase === 'night') {
+        beamOpacity = '0.09';
+        sky1 = '#0b101d';
+        sky2 = '#151f33';
+        sky3 = '#23304a';
+        cloudsOpacity = '0.45';
+      } else {
+        beamOpacity = '0.08';
+        sky1 = '#6d8294';
+        sky2 = '#96aab8';
+        sky3 = '#c5d3de';
+        cloudsOpacity = '0.95';
+      }
     } else if (isSnow) {
       sunOpacity = '0';
       beamOpacity = phase === 'night' ? '0.16' : '0.12';
@@ -203,7 +207,7 @@ export const LightingModule = (() => {
     setAttr('horizon-stop-2', 'stop-color', p.horizonColor);
     setAttr('horizon-glow', 'opacity', (isRain || isSnow) ? '0.2' : p.horizonOpacity);
     setAttr('window-clouds', 'opacity', cloudsOpacity);
-    setAttr('night-sky-details', 'opacity', p.nightOpacity);
+    setAttr('night-sky-details', 'opacity', (isRain && phase === 'night') ? '0.28' : p.nightOpacity);
 
     // Narrower, softer cozy lamp glow pool at night (respects manual toggle in any phase)
     const effectiveLamp = lampManual === false
@@ -284,23 +288,18 @@ export const LightingModule = (() => {
   function cyclePhase() {
     lampManual = null;
     candleStates = { window: null, shelf: null, table: null };
-    if (weather === 'snow') {
+    if (weather === 'snow' || weather === 'rain') {
       const idx = SNOW_MODES.indexOf(getPhase());
       mode = SNOW_MODES[(idx + 1) % SNOW_MODES.length];
     } else {
       mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
-      if (weather === 'rain' && getPhase() !== 'day') {
-        weather = 'clear';
-      }
     }
     apply();
   }
 
   function cycleWeather() {
     weather = WEATHER_ORDER[(WEATHER_ORDER.indexOf(weather) + 1) % WEATHER_ORDER.length];
-    if (weather === 'rain') {
-      mode = 'day';
-    } else if (weather === 'snow') {
+    if (weather === 'rain' || weather === 'snow') {
       const cur = getPhase();
       if (cur !== 'day' && cur !== 'night') mode = 'day';
     }

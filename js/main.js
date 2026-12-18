@@ -136,22 +136,6 @@ function spawnCandleFireflies() {
   });
 }
 
-function spawnPollenBurst(clientX, clientY) {
-  const svgPt = toSvgPoint(clientX, clientY);
-  const total = 10;
-  for (let i = 0; i < total; i++) {
-    const dot = document.createElementNS(SVG_NS, 'circle');
-    dot.setAttribute('cx', (svgPt.x + (i - total / 2) * 3.8).toFixed(1));
-    dot.setAttribute('cy', (svgPt.y - 6).toFixed(1));
-    dot.setAttribute('r', (1.4 + (i % 2) * 0.95).toFixed(1));
-    dot.setAttribute('fill', i % 2 === 0 ? '#ffe89c' : '#ffc5ba');
-    dot.classList.add('pollen-dot');
-    dot.style.setProperty('--px', `${(i - total / 2) * 6.5}px`);
-    firefliesLayer.appendChild(dot);
-    setTimeout(() => dot.remove(), 1400);
-  }
-}
-
 function spawnDayButterfly() {
   if (LightingModule.getPhase() !== 'day') return;
   const g = document.createElementNS(SVG_NS, 'g');
@@ -288,7 +272,6 @@ document.addEventListener('click', (e) => {
 
     if (prevCount < 3 && nextCount === 3) {
       syncPlantBlooms(plantId);
-      spawnPollenBurst(e.clientX, e.clientY);
     }
   }
 });
