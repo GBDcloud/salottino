@@ -1,0 +1,491 @@
+:root {
+  --bg-outer: #262220;
+  --frame-radius: 26px;
+  --pill-bg: rgba(255, 248, 240, 0.56);
+  --pill-border: rgba(255, 248, 240, 0.62);
+  --pill-text: #3d2c24;
+  --dot-color: #f2c457;
+  --dot-glow: rgba(242, 196, 87, 0.9);
+  --shadow-dir-x: 0px;
+  --shadow-dir-y: 8px;
+  --shadow-opacity: 0.22;
+  --rim-color: #fff4d1;
+  --rim-opacity: 0.72;
+  --candle-strength: 0;
+  --lamp-strength: 0;
+  --evening-tint-color: #181b2e;
+  --evening-tint-opacity: 0;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg-outer);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 1.1s ease;
+}
+
+body.phase-dawn {
+  --bg-outer: #3b2a33;
+  --dot-color: #f29d91;
+  --dot-glow: rgba(242, 157, 145, 0.92);
+}
+
+body.phase-day {
+  --bg-outer: #262220;
+  --dot-color: #f2c457;
+  --dot-glow: rgba(242, 196, 87, 0.92);
+}
+
+body.phase-sunset {
+  --bg-outer: #2d1b22;
+  --pill-bg: rgba(22, 18, 30, 0.62);
+  --pill-border: rgba(255, 218, 170, 0.34);
+  --pill-text: #f7ead7;
+  --dot-color: #ef8256;
+  --dot-glow: rgba(239, 130, 86, 0.95);
+}
+
+body.phase-night {
+  --bg-outer: #0f111c;
+  --pill-bg: rgba(18, 20, 34, 0.72);
+  --pill-border: rgba(176, 202, 255, 0.32);
+  --pill-text: #eef3ff;
+  --dot-color: #9bb8f5;
+  --dot-glow: rgba(155, 184, 245, 0.95);
+}
+
+.diorama-frame {
+  position: relative;
+  height: min(100vh, 96svh);
+  max-height: 920px;
+  aspect-ratio: 9 / 16;
+  max-width: 96vw;
+  border-radius: var(--frame-radius);
+  overflow: hidden;
+  box-shadow:
+    0 34px 76px rgba(0, 0, 0, 0.66),
+    inset 0 1px 0 rgba(255, 250, 240, 0.25);
+  background: #231d1c;
+}
+
+svg#scene {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.light-transition {
+  transition: fill 1.05s ease, stop-color 1.05s ease, opacity 1.05s ease, stroke 1.05s ease;
+}
+
+.sun-move {
+  transition: transform 1.2s ease, opacity 1.05s ease;
+}
+
+/* ---- Top HUD Controls ---- */
+.top-controls {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--pill-border);
+  background: var(--pill-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--pill-text);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(20, 14, 10, 0.22);
+  transition: transform 0.18s ease, background 0.6s ease, color 0.6s ease, border-color 0.6s ease;
+}
+
+.hud-pill:active { transform: scale(0.94); }
+
+.hud-pill .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot-color);
+  box-shadow: 0 0 8px var(--dot-glow);
+  transition: background 0.6s ease, box-shadow 0.6s ease;
+}
+
+#cat-root, #kitten-root, #window-group { cursor: pointer; }
+#layer-lamp.is-night-interactive { cursor: pointer; }
+
+/* ---- Weather & Window ---- */
+@keyframes rainFall {
+  0%   { transform: translate(0, -20px); opacity: 0; }
+  15%  { opacity: 0.72; }
+  88%  { opacity: 0.58; }
+  100% { transform: translate(-14px, 218px); opacity: 0; }
+}
+@keyframes rainFallDeep {
+  0%   { transform: translate(0, -18px); opacity: 0; }
+  18%  { opacity: 0.42; }
+  100% { transform: translate(-9px, 215px); opacity: 0; }
+}
+.rain-drop {
+  stroke: #e9f5ff;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.rain-drop.rain-bg {
+  stroke-width: 0.9;
+  stroke: #d4e8f7;
+}
+#window-rain { opacity: 0; transition: opacity 0.55s ease; }
+.weather-rain #window-rain { opacity: 1; }
+.weather-rain .rain-drop { animation: rainFall 0.85s linear infinite; }
+.weather-rain .rain-drop.rain-fast { animation-duration: 0.68s; }
+.weather-rain .rain-drop.rain-bg { animation: rainFallDeep 1.12s linear infinite; }
+
+@keyframes snowFall {
+  0%   { transform: translate(0, -18px); opacity: 0; }
+  16%  { opacity: 0.94; }
+  50%  { transform: translate(9px, 98px); opacity: 0.86; }
+  100% { transform: translate(-7px, 218px); opacity: 0; }
+}
+@keyframes snowFallAlt {
+  0%   { transform: translate(0, -16px); opacity: 0; }
+  18%  { opacity: 0.78; }
+  50%  { transform: translate(-10px, 102px); opacity: 0.7; }
+  100% { transform: translate(6px, 216px); opacity: 0; }
+}
+.snow-flake { fill: #ffffff; opacity: 0; }
+#window-snow { opacity: 0; transition: opacity 0.55s ease; }
+.weather-snow #window-snow { opacity: 1; }
+.weather-snow .snow-flake { animation: snowFall 3.6s ease-in-out infinite; }
+.weather-snow .snow-flake.snow-alt { animation: snowFallAlt 4.4s ease-in-out infinite; }
+.weather-snow .snow-flake.snow-slow { animation-duration: 5.1s; opacity: 0; }
+
+@keyframes curtainSwayL {
+  0%, 100% { transform: skewX(0deg) translateX(0px); }
+  50%      { transform: skewX(1.5deg) translateX(2px); }
+}
+@keyframes curtainSwayR {
+  0%, 100% { transform: skewX(0deg) translateX(0px); }
+  50%      { transform: skewX(-1.7deg) translateX(-2px); }
+}
+@keyframes curtainGustL {
+  0%, 100% { transform: skewX(0deg) translateX(0px); }
+  35%      { transform: skewX(2.6deg) translateX(3.5px); }
+  68%      { transform: skewX(0.6deg) translateX(1px); }
+}
+@keyframes curtainGustR {
+  0%, 100% { transform: skewX(0deg) translateX(0px); }
+  38%      { transform: skewX(-2.8deg) translateX(-3.6px); }
+  70%      { transform: skewX(-0.7deg) translateX(-1px); }
+}
+.curtain-left  { transform-origin: 192px 118px; animation: curtainSwayL 7.6s ease-in-out infinite; }
+.curtain-right { transform-origin: 364px 118px; animation: curtainSwayR 8.4s ease-in-out 0.8s infinite; }
+.weather-rain .curtain-left  { animation-duration: 5.2s; }
+.weather-rain .curtain-right { animation-duration: 5.8s; }
+.gentle-breeze .curtain-left  { animation: curtainGustL 3.8s ease-in-out infinite; }
+.gentle-breeze .curtain-right { animation: curtainGustR 4.2s ease-in-out 0.35s infinite; }
+
+/* ---- Plants & Room Ambience ---- */
+@keyframes flowerBushSwayA {
+  0%, 100% { transform: rotate(-0.7deg) translateX(0px); }
+  50%      { transform: rotate(0.8deg) translateX(0.4px); }
+}
+@keyframes flowerBushSwayB {
+  0%, 100% { transform: rotate(0.65deg) translateX(-0.3px); }
+  50%      { transform: rotate(-0.75deg) translateX(0.35px); }
+}
+.bush-sway-a { animation: flowerBushSwayA 7.8s ease-in-out infinite; }
+.bush-sway-b { animation: flowerBushSwayB 9.2s ease-in-out 1.9s infinite; }
+.gentle-breeze .bush-sway-a { animation-duration: 3.6s; }
+.gentle-breeze .bush-sway-b { animation-duration: 4.1s; }
+
+@keyframes pothosSway {
+  0%, 100% { transform: rotate(-0.55deg); }
+  50%      { transform: rotate(0.7deg); }
+}
+@keyframes pothosGust {
+  0%, 100% { transform: rotate(-0.6deg); }
+  45%      { transform: rotate(1.75deg); }
+  75%      { transform: rotate(-0.2deg); }
+}
+@keyframes pothosParallax {
+  0%, 100% { transform: rotate(0.4deg) translateX(0px); }
+  50%      { transform: rotate(-0.55deg) translateX(-0.5px); }
+}
+.pothos-sway-1     { transform-origin: 0px 0px; animation: pothosSway 9.6s ease-in-out infinite; }
+.pothos-sway-2     { transform-origin: 0px 0px; animation: pothosSway 11.4s ease-in-out 2.6s infinite; }
+.pothos-sway-front { transform-origin: 0px 0px; animation: pothosParallax 8.8s ease-in-out 1.3s infinite; }
+.gentle-breeze .pothos-sway-1     { animation: pothosGust 4.4s ease-in-out infinite; }
+.gentle-breeze .pothos-sway-2     { animation: pothosGust 5.1s ease-in-out 0.6s infinite; }
+.gentle-breeze .pothos-sway-front { animation: pothosParallax 3.9s ease-in-out infinite; }
+
+@keyframes monsteraBreath {
+  0%, 100% { transform: rotate(-0.3deg); }
+  50%      { transform: rotate(0.42deg); }
+}
+@keyframes monsteraGust {
+  0%, 100% { transform: rotate(-0.35deg); }
+  50%      { transform: rotate(1.15deg); }
+}
+.monstera-sway { transform-origin: 0px 0px; animation: monsteraBreath 8.6s ease-in-out infinite; }
+.gentle-breeze .monstera-sway { animation: monsteraGust 4.6s ease-in-out infinite; }
+
+@keyframes sansevieriaBreath {
+  0%, 100% { transform: rotate(-0.22deg); }
+  50%      { transform: rotate(0.28deg); }
+}
+@keyframes sansevieriaGust {
+  0%, 100% { transform: rotate(-0.25deg); }
+  50%      { transform: rotate(0.75deg); }
+}
+.sansevieria-sway { transform-origin: 0px -44px; animation: sansevieriaBreath 9.4s ease-in-out 0.8s infinite; }
+.gentle-breeze .sansevieria-sway { animation: sansevieriaGust 5.2s ease-in-out infinite; }
+
+@keyframes steamRise {
+  0%   { opacity: 0; transform: translateY(2px) scaleX(0.9); }
+  35%  { opacity: 0.58; }
+  100% { opacity: 0; transform: translateY(-14px) scaleX(1.18); }
+}
+.steam-1 { animation: steamRise 3.2s ease-in-out infinite; }
+.steam-2 { animation: steamRise 3.2s ease-in-out 1.4s infinite; }
+.steam-boost .steam-1 { animation-duration: 1.5s; opacity: 0.9; }
+.steam-boost .steam-2 { animation-duration: 1.6s; opacity: 0.85; }
+
+@keyframes candleFlicker {
+  0%, 100% { transform: scale(1, 1) rotate(-2deg); }
+  25%      { transform: scale(0.92, 1.08) rotate(2deg); }
+  50%      { transform: scale(1.06, 0.94) rotate(-1deg); }
+  75%      { transform: scale(0.95, 1.1) rotate(3deg); }
+}
+.flame-anim      { transform-origin: 0px 0px; animation: candleFlicker 1.3s ease-in-out infinite; }
+.flame-anim-slow { transform-origin: 0px 0px; animation: candleFlicker 1.65s ease-in-out 0.3s infinite; }
+
+@keyframes fireflyRise {
+  0%   { opacity: 0; transform: translate(0px, 0px) scale(0.45); }
+  14%  { opacity: 0.96; transform: translate(var(--drift-x-1, 6px), -22px) scale(1); }
+  48%  { opacity: 0.88; transform: translate(var(--drift-x-2, -7px), -64px) scale(0.94); }
+  78%  { opacity: 0.46; transform: translate(var(--drift-x-3, 10px), -108px) scale(0.68); }
+  100% { opacity: 0; transform: translate(var(--drift-x-3, 10px), -138px) scale(0.25); }
+}
+.firefly-dot { animation: fireflyRise var(--dur, 6.4s) ease-out var(--delay, 0s) forwards; }
+
+@keyframes pollenBurst {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  25%  { opacity: 0.95; transform: translate(var(--px, 8px), -16px) scale(1.1); }
+  100% { opacity: 0; transform: translate(calc(var(--px, 8px) * 1.6), -38px) scale(0.2); }
+}
+.pollen-dot { animation: pollenBurst 1.35s ease-out forwards; }
+
+@keyframes butterflyGlide {
+  0%   { opacity: 0; transform: translate(390px, 260px) scale(0.75); }
+  15%  { opacity: 0.95; transform: translate(325px, 315px) scale(1); }
+  45%  { opacity: 0.95; transform: translate(250px, 395px) scale(0.96); }
+  78%  { opacity: 0.85; transform: translate(195px, 470px) scale(0.9); }
+  100% { opacity: 0; transform: translate(130px, 535px) scale(0.6); }
+}
+@keyframes wingFlap {
+  0%, 100% { transform: scaleX(1); }
+  50%      { transform: scaleX(0.32); }
+}
+.butterfly-anim { animation: butterflyGlide 4.2s ease-in-out forwards; }
+.butterfly-wing { transform-box: fill-box; transform-origin: center; animation: wingFlap 0.24s ease-in-out infinite; }
+
+@keyframes streetRefSweep {
+  0%, 100% { opacity: 0; transform: translateX(-28px); }
+  45%, 65% { opacity: 0.16; transform: translateX(26px); }
+}
+.night-street-ref {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: streetRefSweep 7.5s ease-in-out infinite;
+}
+
+@keyframes dustFloat {
+  0%, 100% { transform: translate(0, 0); opacity: 0.35; }
+  50%      { transform: translate(9px, -16px); opacity: 0.9; }
+}
+.dust-1 { animation: dustFloat 7.2s ease-in-out infinite; }
+.dust-2 { animation: dustFloat 9.0s ease-in-out 1.5s infinite; }
+.dust-3 { animation: dustFloat 8.1s ease-in-out 3.0s infinite; }
+.dust-4 { animation: dustFloat 10.2s ease-in-out 2.0s infinite; }
+.dust-5 { animation: dustFloat 7.8s ease-in-out 0.7s infinite; }
+
+/* ---- Cats Animations ---- */
+@keyframes breatheSleep {
+  0%, 100% { transform: scale(1, 1); }
+  50%      { transform: scale(1.028, 0.962); }
+}
+.cat-breathing    { transform-origin: 0px 12px; animation: breatheSleep 3.9s ease-in-out infinite; }
+.kitten-breathing { transform-origin: 0px 10px; animation: breatheSleep 3.2s ease-in-out infinite; }
+
+@keyframes earTwitch {
+  0%, 88%, 100% { transform: rotate(0deg); }
+  92%           { transform: rotate(-10deg); }
+  96%           { transform: rotate(3deg); }
+}
+@keyframes earTwitchAlt {
+  0%, 82%, 100% { transform: rotate(0deg); }
+  85%           { transform: rotate(9deg); }
+  89%           { transform: rotate(-4deg); }
+  93%           { transform: rotate(2deg); }
+}
+.ear-twitch   { transform-origin: -4px -10px; animation: earTwitch 5.6s ease-in-out infinite; }
+.ear-twitch-r { transform-origin: 6px -10px; animation: earTwitchAlt 6.8s ease-in-out 1.4s infinite; }
+
+/* Articulated multi-phase cat stretch */
+@keyframes catStretchTorso {
+  0%   { transform: translate(0px, 0px) scale(1, 1); }
+  18%  { transform: translate(-2px, 1px) scale(1.06, 0.94); }
+  46%  { transform: translate(-5px, 3px) scale(1.16, 0.85); }
+  62%  { transform: translate(-5px, 3px) scale(1.17, 0.84); }
+  80%  { transform: translate(1px, -3px) scale(0.95, 1.12); }
+  92%  { transform: translate(0px, -1px) scale(0.98, 1.04); }
+  100% { transform: translate(0px, 0px) scale(1, 1); }
+}
+@keyframes catStretchHind {
+  0%   { transform: translate(0px, 0px) rotate(0deg); }
+  20%  { transform: translate(1px, -2px) rotate(-3deg); }
+  48%  { transform: translate(4px, -6px) rotate(-7deg); }
+  64%  { transform: translate(4px, -6px) rotate(-7deg); }
+  82%  { transform: translate(0px, 1px) rotate(2deg); }
+  100% { transform: translate(0px, 0px) rotate(0deg); }
+}
+@keyframes catStretchPaws {
+  0%   { transform: translate(0px, 0px) scaleX(1); }
+  20%  { transform: translate(-4px, 1px) scaleX(1.08); }
+  48%  { transform: translate(-11px, 2px) scaleX(1.22); }
+  64%  { transform: translate(-11.5px, 2.5px) scaleX(1.24); }
+  82%  { transform: translate(3px, 0px) scaleX(0.92); }
+  100% { transform: translate(0px, 0px) scaleX(1); }
+}
+@keyframes catStretchHead {
+  0%   { transform: translate(var(--st-hx, -36px), var(--st-hy, 11px)) rotate(0deg); }
+  18%  { transform: translate(calc(var(--st-hx, -36px) - 3px), calc(var(--st-hy, 11px) + 2px)) rotate(-8deg); }
+  45%  { transform: translate(calc(var(--st-hx, -36px) - 9px), calc(var(--st-hy, 11px) + 4px)) rotate(-14deg); }
+  58%  { transform: translate(calc(var(--st-hx, -36px) - 9px), calc(var(--st-hy, 11px) + 2px)) rotate(-6deg); }
+  68%  { transform: translate(calc(var(--st-hx, -36px) - 8px), calc(var(--st-hy, 11px) + 3px)) rotate(-10deg); }
+  84%  { transform: translate(calc(var(--st-hx, -36px) + 4px), calc(var(--st-hy, 11px) - 4px)) rotate(8deg); }
+  100% { transform: translate(var(--st-hx, -36px), var(--st-hy, 11px)) rotate(0deg); }
+}
+@keyframes catStretchYawn {
+  0%, 28%   { transform: scaleY(0.1); opacity: 0; }
+  44%, 58%  { transform: scaleY(1); opacity: 1; }
+  72%, 100% { transform: scaleY(0.1); opacity: 0; }
+}
+@keyframes catStretchEars {
+  0%, 100% { transform: rotate(0deg); }
+  45%, 62% { transform: rotate(-16deg); }
+}
+@keyframes catStretchToeTremble {
+  0%, 35%, 70%, 100% { transform: translateY(0px); }
+  44% { transform: translateY(-0.9px); }
+  52% { transform: translateY(0.6px); }
+  60% { transform: translateY(-0.7px); }
+}
+.is-stretching .st-torso {
+  transform-origin: 18px 10px;
+  animation: catStretchTorso var(--st-dur, 2.1s) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.is-stretching .st-hind {
+  transform-origin: 18px 10px;
+  animation: catStretchHind var(--st-dur, 2.1s) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.is-stretching .st-front-paws {
+  transform-origin: -16px 10px;
+  animation: catStretchPaws var(--st-dur, 2.1s) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.is-stretching .st-paw-tips {
+  animation: catStretchToeTremble var(--st-dur, 2.1s) ease-in-out forwards;
+}
+.is-stretching .st-head {
+  animation: catStretchHead var(--st-dur, 2.1s) cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.is-stretching .st-yawn {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: catStretchYawn var(--st-dur, 2.1s) ease-in-out forwards;
+}
+.is-stretching .st-ear-back {
+  transform-box: fill-box;
+  transform-origin: bottom right;
+  animation: catStretchEars var(--st-dur, 2.1s) ease-in-out forwards;
+}
+
+@keyframes playfulBat {
+  0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+  35%      { transform: translate(-4px, -7px) rotate(-14deg); }
+  65%      { transform: translate(-2px, -3px) rotate(6deg); }
+}
+.kitten-paw-bat {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: playfulBat 0.42s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+
+@keyframes heartFloat {
+  0%   { opacity: 0; transform: translate(0px, 0px) scale(0.45); }
+  20%  { opacity: 0.95; transform: translate(var(--hx, 4px), -14px) scale(1.05); }
+  75%  { opacity: 0.85; transform: translate(calc(var(--hx, 4px) * -0.7), -34px) scale(0.92); }
+  100% { opacity: 0; transform: translate(var(--hx, 4px), -50px) scale(0.5); }
+}
+.interact-heart { animation: heartFloat 1.7s ease-out forwards; }
+
+@keyframes floatZzz {
+  0%   { opacity: 0; transform: translate(0px, 0px) scale(0.8); }
+  25%  { opacity: 0.85; }
+  80%  { opacity: 0.38; }
+  100% { opacity: 0; transform: translate(12px, -25px) scale(1.15); }
+}
+.zzz-1   { animation: floatZzz 3.2s ease-in-out infinite; }
+.zzz-2   { animation: floatZzz 3.2s ease-in-out 1.1s infinite; }
+.zzz-3   { animation: floatZzz 3.2s ease-in-out 2.1s infinite; }
+.k-zzz-1 { animation: floatZzz 3.0s ease-in-out infinite; }
+.k-zzz-2 { animation: floatZzz 3.0s ease-in-out 1.4s infinite; }
+
+@keyframes bubblePop {
+  0%   { opacity: 0; transform: translate(10px, -40px) scale(0.6); }
+  18%  { opacity: 1; transform: translate(10px, -50px) scale(1.06); }
+  32%  { opacity: 1; transform: translate(10px, -48px) scale(1); }
+  80%  { opacity: 1; transform: translate(10px, -50px) scale(1); }
+  100% { opacity: 0; transform: translate(10px, -60px) scale(0.9); }
+}
+.bubble-active { animation: bubblePop 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+@keyframes kittenBubblePop {
+  0%   { opacity: 0; transform: translate(6px, -32px) scale(0.6); }
+  20%  { opacity: 1; transform: translate(6px, -42px) scale(1.06); }
+  34%  { opacity: 1; transform: translate(6px, -40px) scale(1); }
+  80%  { opacity: 1; transform: translate(6px, -42px) scale(1); }
+  100% { opacity: 0; transform: translate(6px, -50px) scale(0.9); }
+}
+.kitten-bubble-active { animation: kittenBubblePop 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+#cat-head-group, #kitten-head-group { transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+#cat-pupils, #kitten-pupils         { transition: transform 0.3s ease; }
+#cat-shadow, #kitten-shadow         { transition: opacity 0.25s ease, transform 0.25s ease; }
