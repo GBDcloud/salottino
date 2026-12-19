@@ -85,8 +85,16 @@ export const LightingModule = (() => {
   let mode = 'auto';
   let lastWeatherDay = todayKey();
   let weather = dailyWeatherForKey(lastWeatherDay, phaseFromHour(new Date().getHours()));
+  let weatherAuto = true;
   let lampManual = null;
   let candleStates = { window: null, shelf: null, table: null };
+
+  const THEME_COLORS = {
+    dawn: '#3b2a33',
+    day: '#262220',
+    sunset: '#2d1b22',
+    night: '#0f111c'
+  };
 
   function phaseFromHour(hour) {
     if (hour >= 5 && hour < 8) return 'dawn';
@@ -118,7 +126,9 @@ export const LightingModule = (() => {
     const key = todayKey();
     if (key !== lastWeatherDay) {
       lastWeatherDay = key;
-      weather = dailyWeatherForKey(key, getPhase());
+      if (!weatherAuto) {
+        weather = dailyWeatherForKey(key, getPhase());
+      }
     }
 
     const phase = enforceWeatherConstraints();
@@ -162,6 +172,8 @@ export const LightingModule = (() => {
     }
 
     document.body.className = p.bodyClass;
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta && THEME_COLORS[phase]) themeMeta.setAttribute('content', THEME_COLORS[phase]);
     root.style.setProperty('--shadow-dir-x', p.shadowDx);
     root.style.setProperty('--shadow-dir-y', p.shadowDy);
     root.style.setProperty('--shadow-opacity', p.shadowOpacity);
@@ -298,6 +310,7 @@ export const LightingModule = (() => {
   }
 
   function cycleWeather() {
+    weatherAuto = false;
     weather = WEATHER_ORDER[(WEATHER_ORDER.indexOf(weather) + 1) % WEATHER_ORDER.length];
     if (weather === 'rain' || weather === 'snow') {
       const cur = getPhase();
@@ -306,9 +319,17 @@ export const LightingModule = (() => {
     apply();
   }
 
+  function setWeather(nextWeather, force = false) {
+    if (!WEATHER_ORDER.includes(nextWeather)) return;
+    if (!weatherAuto && !force) return;
+    weatherAuto = true;
+    weather = nextWeather;
+    apply();
+  }
+
   function isWarmLightOn() {
     return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lamp-strength')) > 0.25;
   }
 
-  return { apply, cyclePhase, cycleWeather, getPhase, isWarmLightOn, setNightRefugeDim, toggleLamp, toggleCandle };
+  return { apply, cyclePhase, cycleWeather, setWeather, getPhase, isWarmLightOn, setNightRefugeDim, toggleLamp, toggleCandle };
 })();

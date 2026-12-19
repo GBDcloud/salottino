@@ -2,14 +2,81 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Salotto Soft 3D Cozy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#262220" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Salottino" />
+  <title>Salottino</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="site.webmanifest" />
   <link rel="stylesheet" href="styles/scene.css" />
 </head>
 <body class="phase-day">
 
-  <div class="diorama-frame">
-    <div class="top-controls">
+  <main class="app-shell">
+    <aside class="info-panel" aria-label="Ora e meteo">
+      <div class="mobile-strip">
+        <span id="mobile-clock-time" class="mobile-time">--:--</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span id="mobile-wx-icon" class="mobile-wx-icon" aria-hidden="true"></span>
+        <span id="mobile-wx-temp" class="mobile-temp">--°</span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span id="mobile-wx-uv" class="mobile-uv">UV —</span>
+        <button id="mobile-city-trigger" class="city-trigger city-trigger-mobile" type="button" aria-label="Cambia città">
+          <span id="mobile-city-label">Torino</span>
+        </button>
+      </div>
+
+      <div class="desktop-clock-block">
+        <div id="clock-time" class="clock-time">--:--</div>
+        <div id="clock-date" class="clock-date"></div>
+
+        <hr class="panel-divider" aria-hidden="true" />
+
+        <div class="wx-hero">
+          <span id="wx-icon" class="wx-icon" aria-hidden="true"></span>
+          <span id="wx-temp" class="wx-temp">--°</span>
+        </div>
+
+        <div class="wx-meta">
+          <span id="wx-desc">Meteo in aggiornamento</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span id="wx-uv" class="wx-uv">UV —</span>
+        </div>
+
+        <div class="city-row">
+          <button id="city-trigger" class="city-trigger" type="button" title="Scegli una città per il meteo">
+            <svg class="pin-icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.2 4.5 8.5 4.5 8.5s4.5-5.3 4.5-8.5A4.5 4.5 0 0 0 8 1.5Zm0 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z" fill="currentColor" opacity="0.82"/>
+            </svg>
+            <span id="city-label">Torino</span>
+            <span class="city-change">Cambia</span>
+          </button>
+          <button id="wx-refresh-btn" class="wx-refresh-btn" type="button" title="Aggiorna meteo" aria-label="Aggiorna meteo">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M16.2 10a6.2 6.2 0 1 1-1.8-4.4M16.2 3.8v3.2h-3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="wx-updated" class="wx-updated"></div>
+      </div>
+
+      <div id="city-popover" class="city-popover" role="dialog" aria-label="Seleziona città" hidden>
+        <div class="city-popover-head">
+          <label for="city-search-input" class="city-popover-title">Scegli città</label>
+          <button id="city-close-btn" class="city-close-btn" type="button" aria-label="Chiudi">×</button>
+        </div>
+        <input id="city-search-input" class="city-search-input" type="search" placeholder="Cerca es. Torino, Milano, Roma…" autocomplete="off" />
+        <div id="city-search-results" class="city-search-results"></div>
+      </div>
+    </aside>
+
+    <section class="scene-stage">
+      <div class="diorama-frame">
+        <div class="top-controls">
       <button id="weather-toggle" class="hud-pill" type="button" title="Cambia meteo dalla finestra">
         <span id="weather-label">Sereno</span>
       </button>
@@ -280,15 +347,18 @@
           <ellipse class="night-street-ref" cx="240" cy="610" rx="115" ry="26" fill="#a8c4ff" />
         </g>
         <g id="window-frost" opacity="0">
-          <rect x="202" y="132" width="156" height="198" rx="10" fill="none" stroke="#e9f5ff" stroke-width="6" opacity="0.52" stroke-dasharray="14 6" />
-          <path d="M204 150 Q218 158 212 172 M356 164 Q342 172 346 188 M208 310 Q222 302 216 286 M352 314 Q338 304 344 288" fill="none" stroke="#f5fbff" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+          <rect x="202" y="132" width="156" height="198" rx="10" fill="none" stroke="#e9f5ff" stroke-width="4.5" opacity="0.34" />
+          <rect x="206" y="136" width="148" height="190" rx="7" fill="none" stroke="#f5fbff" stroke-width="1.4" opacity="0.36" />
+          <path d="M204 150 Q218 158 212 172 M356 164 Q342 172 346 188 M208 310 Q222 302 216 286 M352 314 Q338 304 344 288" fill="none" stroke="#f5fbff" stroke-width="1.8" stroke-linecap="round" opacity="0.58" />
         </g>
         <g id="layer-butterfly"></g>
       </g>
       <g id="layer-fireflies" pointer-events="none"></g>
       <rect id="evening-tint" class="light-transition" x="0" y="0" width="450" height="800" fill="#181b2e" opacity="0" pointer-events="none" />
     </svg>
-  </div>
+      </div>
+    </section>
+  </main>
 
   <script type="module" src="js/main.js"></script>
 </body>

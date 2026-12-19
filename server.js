@@ -20,6 +20,19 @@ app.get('/index.html', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
+app.get('/favicon.svg', (req, res) => {
+  res.sendFile(path.join(__dirname, 'favicon.svg'));
+});
+
+app.get('/apple-touch-icon.png', (req, res) => {
+  res.sendFile(path.join(__dirname, 'apple-touch-icon.png'));
+});
+
+app.get('/site.webmanifest', (req, res) => {
+  res.type('application/manifest+json');
+  res.sendFile(path.join(__dirname, 'site.webmanifest'));
+});
+
 app.use((req, res) => {
   res.status(404).end();
 });

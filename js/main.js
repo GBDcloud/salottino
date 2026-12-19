@@ -2,6 +2,7 @@ import { LightingModule } from './lighting.js';
 import { RoomRenderer } from './room-renderer.js';
 import { PlantsRenderer } from './plants-renderer.js';
 import { CatsEngine } from './cats-engine.js';
+import { WeatherClock } from './weather-clock.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const CANDLE_ORIGINS = [
@@ -182,6 +183,13 @@ function markActivity() {
 
 syncLampCursor();
 scheduleGentleBreeze(8500);
+
+WeatherClock.init({
+  onWeather: (sceneWeather, force) => {
+    LightingModule.setWeather(sceneWeather, force);
+    syncLampCursor();
+  }
+});
 
 document.getElementById('weather-toggle').addEventListener('click', (e) => {
   e.stopPropagation();
