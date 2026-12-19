@@ -267,12 +267,14 @@ function markActivity() {
 syncLampCursor();
 scheduleGentleBreeze(8500);
 
-WeatherClock.init({
-  onWeather: (sceneWeather, force) => {
-    LightingModule.setWeather(sceneWeather, force);
-    syncLampCursor();
-  }
-});
+if (document.getElementById('clock-time')) {
+  WeatherClock.init({
+    onWeather: (sceneWeather, force) => {
+      LightingModule.setWeather(sceneWeather, force);
+      syncLampCursor();
+    }
+  });
+}
 
 document.getElementById('weather-toggle').addEventListener('click', (e) => {
   e.stopPropagation();

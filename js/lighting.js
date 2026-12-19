@@ -171,7 +171,8 @@ export const LightingModule = (() => {
       }
     }
 
-    document.body.className = p.bodyClass;
+    document.body.classList.remove('phase-dawn', 'phase-day', 'phase-sunset', 'phase-night');
+    document.body.classList.add(p.bodyClass);
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta && THEME_COLORS[phase]) themeMeta.setAttribute('content', THEME_COLORS[phase]);
     root.style.setProperty('--shadow-dir-x', p.shadowDx);
