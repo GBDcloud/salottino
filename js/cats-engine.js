@@ -778,7 +778,7 @@ export const CatsEngine = (() => {
       });
     };
 
-    const jumpKittenTo = (target, spotIdxOrNull, cb) => {
+    const jumpKittenTo = (target, spotIdxOrNull, cb, opts = {}) => {
       if (isKittenJumping || isKittenStretching) return;
       const start = { ...kittenPos };
       // Make sure kitten's SVG facing matches orientation (default kitten SVG faces left -> sx=1 faces left, sx=-1 faces right)
@@ -795,7 +795,7 @@ export const CatsEngine = (() => {
           if (spotIdxOrNull !== null) kittenSpotIdx = spotIdxOrNull;
           kittenPos = { ...end };
           if (cb) cb();
-          maybeTriggerInteraction();
+          if (!opts.skipInteraction) maybeTriggerInteraction();
         }
       });
     };
@@ -815,6 +815,8 @@ export const CatsEngine = (() => {
       const now = Date.now();
       if (now < interactCooldownUntil) return;
       if (isJumping || isKittenJumping || isStretching || isKittenStretching || isCatRolling || isKittenRolling) return;
+      if (kittenState === 'sleep') return;
+      if (document.body.classList.contains('phase-night') && catState === 'sleep') return;
 
       const dist = Math.hypot(catPos.x - kittenPos.x, catPos.y - kittenPos.y);
       if (dist > 88) return;
@@ -838,7 +840,7 @@ export const CatsEngine = (() => {
       setKittenTransform(kittenPos.x, kittenPos.y, kittenPos.facing, 1, 0);
 
       const roll = Math.random();
-      if (roll < 0.42) {
+      if (roll < 0.28) {
         // 1. Synchronized Tail Greeting ("question-mark" swaying tails!)
         catMood = 'interact';
         kittenMood = 'interact';
@@ -859,8 +861,36 @@ export const CatsEngine = (() => {
             kittenHead.setAttribute('transform', 'translate(-4, -15) rotate(0)');
           }
         }, 3400);
-      } else if (roll < 0.75) {
-        // 2. Playful Tail Bat! Turn big cat's tail toward the kitten so it literally swats at the swishing tail
+      } else if (roll < 0.56) {
+        // 2. Nose-to-Nose Boop!
+        catMood = 'interact';
+        kittenMood = 'interact';
+        const step = 8;
+        const catBoopX = catPos.x + (kittenIsRight ? step : -step);
+        const kitBoopX = kittenPos.x + (kittenIsRight ? -step : step);
+        setCatTransform(catBoopX, catPos.y, catPos.facing, 1, kittenIsRight ? 4 : -4);
+        setKittenTransform(kitBoopX, kittenPos.y, kittenPos.facing, 1, kittenIsRight ? -5 : 5);
+        catHead.setAttribute('transform', 'translate(20, -16) rotate(8)');
+        kittenHead.setAttribute('transform', 'translate(-6, -13) rotate(-10)');
+        showKittenBubble('boop!');
+        spawnHearts((catPos.x + kittenPos.x) / 2, Math.min(catPos.y, kittenPos.y) - 22, 1);
+        setTimeout(() => {
+          blinkEyes(catEyesOpen, catEyesClosed, 220);
+          blinkEyes(kittenEyesOpen, kittenEyesClosed, 220);
+        }, 460);
+        setTimeout(() => {
+          showBubble('prrr ♥');
+          setCatTransform(catPos.x, catPos.y, catPos.facing, 1, 0);
+          setKittenTransform(kittenPos.x, kittenPos.y, kittenPos.facing, 1, 0);
+          catHead.setAttribute('transform', 'translate(18, -18) rotate(0)');
+          kittenHead.setAttribute('transform', 'translate(-4, -15) rotate(0)');
+        }, 1250);
+        setTimeout(() => {
+          if (catState === 'awake') catMood = 'idle';
+          if (kittenState === 'awake') kittenMood = 'idle';
+        }, 2800);
+      } else if (roll < 0.80) {
+        // 3. Playful Tail Bat! Turn big cat's tail toward the kitten so it literally swats at the swishing tail
         catPos.facing = kittenIsRight ? -1 : 1;
         setCatTransform(catPos.x, catPos.y, catPos.facing, 1, 0);
         catMood = 'playful';
@@ -891,7 +921,7 @@ export const CatsEngine = (() => {
           }
         }, 2600);
       } else {
-        // 3. Cozy Nuzzle & Purring Tail Sway
+        // 4. Cozy Nuzzle & Purring Tail Sway
         catMood = 'purr';
         kittenMood = 'purr';
         const nuzzleX = kittenIsRight ? kittenPos.x - 6 : kittenPos.x + 6;
@@ -1249,26 +1279,37 @@ export const CatsEngine = (() => {
       }, 19000);
     };
 
+    const CUDDLE_SPOT = { id: 'cuddle', x: 194, y: 545, facing: 1 };
+
     const resetKittenSleep = () => {
       clearTimeout(kittenSleepTimer);
       kittenSleepTimer = setTimeout(() => {
         if (isKittenJumping || isKittenStretching || isKittenWalking || isKittenHiding || isKittenRolling) return resetKittenSleep();
+        const isNight = document.body.classList.contains('phase-night');
+        const shouldCuddle = isNight && catState === 'sleep' && spotIndex === 0;
+        const targetSpot = shouldCuddle ? CUDDLE_SPOT : KITTEN_SPOTS[0];
+        const targetIdx = shouldCuddle ? -1 : 0;
+
         const sleepNow = () => {
           moveToLayer(kittenRoot, false);
           kittenState = 'sleep';
           kittenMood = 'sleep';
-          kittenSpotIdx = 0;
+          kittenSpotIdx = targetIdx;
           kittenStretch.style.display = 'none';
           kittenAwake.style.display = 'none';
           kittenBelly.style.display = 'none';
           kittenJump.style.display = 'none';
           kittenSleep.style.display = 'block';
           kittenZzz.style.display = 'block';
-          kittenPos = { ...KITTEN_SPOTS[0] };
-          setKittenTransform(KITTEN_SPOTS[0].x, KITTEN_SPOTS[0].y, 1, 1, 0);
+          kittenPos = { ...targetSpot };
+          setKittenTransform(targetSpot.x, targetSpot.y, targetSpot.facing, 1, 0);
+          if (shouldCuddle) {
+            spawnHearts(173, 514, 1);
+          }
         };
-        if (kittenPos.y !== 218 || kittenSpotIdx !== 0) {
-          jumpKittenTo(KITTEN_SPOTS[0], 0, sleepNow);
+        if (Math.hypot(kittenPos.x - targetSpot.x, kittenPos.y - targetSpot.y) > 8) {
+          ensureAwakeVisible(true);
+          jumpKittenTo(targetSpot, targetIdx, sleepNow, { skipInteraction: shouldCuddle });
         } else {
           sleepNow();
         }
@@ -1329,8 +1370,21 @@ export const CatsEngine = (() => {
         }
 
         if (isNight) {
-          // At night keep it peaceful: mostly sleep with rare dreamy tail twitch
-          if (kittenState === 'awake' && Math.random() < 0.35) {
+          // At night keep it peaceful: if sleeping separately, hop down to cuddle next to the big cat
+          if (kittenState === 'sleep' && catState === 'sleep' && spotIndex === 0 && Math.hypot(kittenPos.x - CUDDLE_SPOT.x, kittenPos.y - CUDDLE_SPOT.y) > 12) {
+            ensureAwakeVisible(true);
+            jumpKittenTo(CUDDLE_SPOT, -1, () => {
+              moveToLayer(kittenRoot, false);
+              kittenState = 'sleep';
+              kittenMood = 'sleep';
+              kittenAwake.style.display = 'none';
+              kittenSleep.style.display = 'block';
+              kittenZzz.style.display = 'block';
+              kittenPos = { ...CUDDLE_SPOT };
+              setKittenTransform(CUDDLE_SPOT.x, CUDDLE_SPOT.y, CUDDLE_SPOT.facing, 1, 0);
+              spawnHearts(173, 514, 1);
+            }, { skipInteraction: true });
+          } else if (kittenState === 'awake' && Math.random() < 0.35) {
             const target = companionSpotForBigCat();
             jumpKittenTo(target, null, () => kittenLookAround());
           } else {
@@ -1589,6 +1643,14 @@ export const CatsEngine = (() => {
   function reactToButterfly() {
     const catHead = document.getElementById('cat-head-group');
     const catPupils = document.getElementById('cat-pupils');
+    const kittenHead = document.getElementById('kitten-head-group');
+    const kittenPupils = document.getElementById('kitten-pupils');
+    const kittenPaw = document.getElementById('kitten-front-paw');
+    const kittenRoot = document.getElementById('kitten-root');
+    const kittenBodyScale = document.getElementById('kitten-body-scale');
+    const kittenBubble = document.getElementById('kitten-bubble');
+    const kittenBubbleText = document.getElementById('kitten-bubble-text');
+
     if (catState === 'awake' && catHead && catPupils) {
       catHead.setAttribute('transform', 'translate(18, -18) rotate(12)');
       catPupils.setAttribute('transform', 'translate(1.8, -1.6)');
@@ -1597,7 +1659,131 @@ export const CatsEngine = (() => {
           catHead.setAttribute('transform', 'translate(18, -18) rotate(0)');
           catPupils.setAttribute('transform', 'translate(0, 0)');
         }
-      }, 2200);
+      }, 2800);
+    }
+
+    if (kittenState === 'awake' && kittenHead && kittenPupils && !isKittenJumping && !isKittenStretching && !isKittenRolling) {
+      kittenMood = 'playful';
+      kittenHead.setAttribute('transform', 'translate(-4, -15) rotate(-14)');
+      kittenPupils.setAttribute('transform', 'translate(2.1, -2.2)');
+      if (kittenBubbleText && kittenBubble) {
+        kittenBubbleText.textContent = 'mrrp!';
+        kittenBubble.classList.remove('kitten-bubble-active');
+        void kittenBubble.offsetWidth;
+        kittenBubble.classList.add('kitten-bubble-active');
+      }
+      if (kittenPaw) {
+        kittenPaw.classList.remove('kitten-paw-bat');
+        void kittenPaw.offsetWidth;
+        kittenPaw.classList.add('kitten-paw-bat');
+      }
+
+      // Track the butterfly across the room with two playful mini-hops in place
+      const baseX = kittenPos.x;
+      const baseY = kittenPos.y;
+      const baseFacing = kittenPos.facing;
+      const hopStart = performance.now();
+      const hopDur = 900;
+      const hopStep = (now) => {
+        if (isKittenJumping || isKittenRolling || isKittenStretching || kittenState !== 'awake') return;
+        const p = Math.min((now - hopStart) / hopDur, 1);
+        const bounce = Math.abs(Math.sin(p * Math.PI * 2)) * 9.5 * (1 - p * 0.25);
+        const lean = Math.sin(p * Math.PI * 2) * 5;
+        if (kittenRoot && kittenBodyScale) {
+          kittenRoot.setAttribute('transform', `translate(${baseX.toFixed(1)}, ${(baseY - bounce).toFixed(1)})`);
+          kittenBodyScale.setAttribute('transform', `scale(${baseFacing}, 1) rotate(${lean.toFixed(1)})`);
+        }
+        if (p < 1) requestAnimationFrame(hopStep);
+        else if (kittenRoot && kittenBodyScale) {
+          kittenRoot.setAttribute('transform', `translate(${baseX.toFixed(1)}, ${baseY.toFixed(1)})`);
+          kittenBodyScale.setAttribute('transform', `scale(${baseFacing}, 1) rotate(0)`);
+        }
+      };
+      requestAnimationFrame(hopStep);
+
+      setTimeout(() => {
+        if (kittenState === 'awake') {
+          kittenHead.setAttribute('transform', 'translate(-4, -15) rotate(8)');
+          kittenPupils.setAttribute('transform', 'translate(-2, -1)');
+        }
+      }, 1600);
+      setTimeout(() => {
+        if (kittenState === 'awake') {
+          kittenHead.setAttribute('transform', 'translate(-4, -15) rotate(0)');
+          kittenPupils.setAttribute('transform', 'translate(0, 0)');
+          if (kittenMood === 'playful') kittenMood = 'idle';
+        }
+      }, 3600);
+    }
+  }
+
+  function reactToBird() {
+    const catHead = document.getElementById('cat-head-group');
+    const catPupils = document.getElementById('cat-pupils');
+    const kittenHead = document.getElementById('kitten-head-group');
+    const kittenPupils = document.getElementById('kitten-pupils');
+    const kittenBubble = document.getElementById('kitten-bubble');
+    const kittenBubbleText = document.getElementById('kitten-bubble-text');
+
+    if (catState === 'awake' && catHead && catPupils) {
+      catMood = 'curious';
+      catHead.setAttribute('transform', 'translate(18, -18) rotate(-13)');
+      catPupils.setAttribute('transform', 'translate(1.5, -2.2)');
+      setTimeout(() => {
+        if (catState === 'awake') {
+          catMood = 'idle';
+          catHead.setAttribute('transform', 'translate(18, -18) rotate(0)');
+          catPupils.setAttribute('transform', 'translate(0, 0)');
+        }
+      }, 3800);
+    }
+    if (kittenState === 'awake' && kittenHead && kittenPupils) {
+      kittenMood = 'playful';
+      kittenHead.setAttribute('transform', 'translate(-4, -15) rotate(11)');
+      kittenPupils.setAttribute('transform', 'translate(1.8, -2)');
+      if (kittenBubbleText && kittenBubble) {
+        kittenBubbleText.textContent = 'ek ek!';
+        kittenBubble.classList.remove('kitten-bubble-active');
+        void kittenBubble.offsetWidth;
+        kittenBubble.classList.add('kitten-bubble-active');
+      }
+      setTimeout(() => {
+        if (kittenState === 'awake') {
+          kittenMood = 'idle';
+          kittenHead.setAttribute('transform', 'translate(-4, -15) rotate(0)');
+          kittenPupils.setAttribute('transform', 'translate(0, 0)');
+        }
+      }, 3600);
+    }
+  }
+
+  function reactToMoth() {
+    const catHead = document.getElementById('cat-head-group');
+    const catPupils = document.getElementById('cat-pupils');
+    const kittenHead = document.getElementById('kitten-head-group');
+    const kittenPupils = document.getElementById('kitten-pupils');
+
+    if (kittenState === 'awake' && kittenHead && kittenPupils) {
+      kittenMood = 'curious';
+      kittenHead.setAttribute('transform', 'translate(-4, -15) rotate(12)');
+      kittenPupils.setAttribute('transform', 'translate(2.1, -1.5)');
+      setTimeout(() => {
+        if (kittenState === 'awake') {
+          kittenMood = 'idle';
+          kittenHead.setAttribute('transform', 'translate(-4, -15) rotate(0)');
+          kittenPupils.setAttribute('transform', 'translate(0, 0)');
+        }
+      }, 3400);
+    }
+    if (catState === 'awake' && catHead && catPupils) {
+      catHead.setAttribute('transform', 'translate(18, -18) rotate(10)');
+      catPupils.setAttribute('transform', 'translate(2, -1.4)');
+      setTimeout(() => {
+        if (catState === 'awake') {
+          catHead.setAttribute('transform', 'translate(18, -18) rotate(0)');
+          catPupils.setAttribute('transform', 'translate(0, 0)');
+        }
+      }, 3200);
     }
   }
 
@@ -1626,5 +1812,5 @@ export const CatsEngine = (() => {
     }
   }
 
-  return { render, bindEvents, reactToFireflies, reactToButterfly, rareBlinkTick };
+  return { render, bindEvents, reactToFireflies, reactToButterfly, reactToBird, reactToMoth, rareBlinkTick };
 })();

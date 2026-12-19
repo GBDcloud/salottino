@@ -151,12 +151,95 @@ function spawnDayButterfly() {
   setTimeout(() => g.remove(), 4300);
 }
 
-/* Periodic gentle breeze gust for curtains and plants */
+/* Window birds (daytime): alternating between distant gliding pair and a little sill sparrow */
+let birdVisitCount = 0;
+function spawnWindowBird() {
+  if (LightingModule.getPhase() !== 'day') return;
+  const ambientLayer = document.getElementById('window-ambient-fx');
+  birdVisitCount += 1;
+  CatsEngine.reactToBird();
+
+  if (birdVisitCount % 2 === 1 && butterflyLayer) {
+    const bird = document.createElementNS(SVG_NS, 'g');
+    bird.classList.add('sill-bird-anim');
+    bird.innerHTML = `
+      <ellipse cx="0" cy="-6" rx="7.2" ry="5.6" fill="#7d6759" />
+      <ellipse cx="1.5" cy="-5" rx="4.6" ry="3.8" fill="#d9cbbd" />
+      <path d="M-6 -6 L-12 -10 L-10 -4 Z" fill="#5e4c41" />
+      <g class="sill-bird-head">
+        <circle cx="5.2" cy="-11.5" r="4.2" fill="#8c7464" />
+        <path d="M8.8 -11.5 L12.5 -10.5 L8.8 -9.3 Z" fill="#e6b05c" />
+        <circle cx="6.2" cy="-12.1" r="0.85" fill="#1e1a18" />
+      </g>
+      <path d="M-1.5 -1 L-1.5 2 M2.2 -1 L2.2 2" stroke="#5e4c41" stroke-width="1.1" stroke-linecap="round" />
+      <text class="sill-bird-note" x="0" y="0" font-size="9.5" fill="#fff7e2">♪</text>
+    `;
+    butterflyLayer.appendChild(bird);
+    setTimeout(() => bird.remove(), 5800);
+  } else if (ambientLayer) {
+    for (let i = 0; i < 2; i++) {
+      const b = document.createElementNS(SVG_NS, 'g');
+      b.classList.add('sky-bird-anim');
+      b.style.setProperty('--by', `${174 + i * 20}px`);
+      b.style.setProperty('--bs', i === 0 ? '1' : '0.78');
+      b.style.setProperty('--bdur', `${5.0 + i * 0.7}s`);
+      b.style.animationDelay = `${i * 0.45}s`;
+      b.innerHTML = `<path class="sky-bird-wing" d="M-7 0 Q-3 -4.5 0 -1 Q3 -4.5 7 0" fill="none" stroke="#4f6473" stroke-width="1.45" stroke-linecap="round" />`;
+      ambientLayer.appendChild(b);
+      setTimeout(() => b.remove(), 6600);
+    }
+  }
+}
+
+/* Delicate night moth orbiting the warm floor lamp shade when ON */
+function spawnLampMoth() {
+  if (LightingModule.getPhase() !== 'night' || !LightingModule.isWarmLightOn() || !butterflyLayer) return;
+  CatsEngine.reactToMoth();
+  const moth = document.createElementNS(SVG_NS, 'g');
+  moth.classList.add('moth-anim');
+  moth.innerHTML = `
+    <ellipse cx="0" cy="0" rx="6" ry="5" fill="#ffe6a8" opacity="0.24" />
+    <ellipse class="moth-wing" cx="-2.8" cy="-0.6" rx="3.2" ry="2.2" fill="#f5e6c8" />
+    <ellipse class="moth-wing" cx="2.8" cy="-0.6" rx="3.2" ry="2.2" fill="#e8d2ab" />
+    <line x1="0" y1="-2.2" x2="0" y2="2.2" stroke="#6b5642" stroke-width="1" stroke-linecap="round" />
+  `;
+  butterflyLayer.appendChild(moth);
+  setTimeout(() => moth.remove(), 6000);
+}
+
+/* Outside drifting leaves and petals triggered by gentle breeze gusts */
+function spawnWindLeaves() {
+  const ambientLayer = document.getElementById('window-ambient-fx');
+  if (!ambientLayer) return;
+  const phase = LightingModule.getPhase();
+  const palette = phase === 'night'
+    ? ['#7a8f7b', '#a8968f', '#899ca6']
+    : ['#97b584', '#e8c49c', '#f2c4c0', '#d4a36a'];
+  const count = 5;
+  for (let i = 0; i < count; i++) {
+    const isPetal = i % 2 === 1;
+    const leaf = document.createElementNS(SVG_NS, 'g');
+    leaf.classList.add('wind-leaf-anim');
+    leaf.style.setProperty('--ly', `${144 + Math.random() * 112}px`);
+    leaf.style.setProperty('--lr', `${110 + Math.round(Math.random() * 110)}deg`);
+    leaf.style.setProperty('--ldur', `${4.0 + Math.random() * 1.8}s`);
+    leaf.style.setProperty('--ldelay', `${(i * 0.42).toFixed(2)}s`);
+    const fill = palette[i % palette.length];
+    leaf.innerHTML = isPetal
+      ? `<ellipse cx="0" cy="0" rx="3.6" ry="2.1" fill="${fill}" opacity="0.92" />`
+      : `<path d="M-4.5 0 Q0 -3.2 4.5 0 Q0 3.2 -4.5 0 Z" fill="${fill}" opacity="0.9" />`;
+    ambientLayer.appendChild(leaf);
+    setTimeout(() => leaf.remove(), 8200);
+  }
+}
+
+/* Periodic gentle breeze gust for curtains, plants, and outside leaves/petals */
 function scheduleGentleBreeze(delayMs = 14000) {
   setTimeout(() => {
     const winGroup = document.getElementById('window-group');
     if (winGroup) winGroup.classList.add('gentle-breeze');
     if (plantsLayer) plantsLayer.classList.add('gentle-breeze');
+    spawnWindLeaves();
 
     const gustDuration = 5200 + Math.random() * 2600;
     setTimeout(() => {
@@ -284,8 +367,12 @@ document.addEventListener('click', (e) => {
   }
 });
 
-setInterval(spawnDayButterfly, 120000);
+setInterval(spawnDayButterfly, 60000);
 setTimeout(spawnDayButterfly, 9000);
+setInterval(spawnWindowBird, 75000);
+setTimeout(spawnWindowBird, 18000);
+setInterval(spawnLampMoth, 48000);
+setTimeout(spawnLampMoth, 12000);
 setInterval(() => CatsEngine.rareBlinkTick(), 34000);
 setInterval(() => {
   const isNightIdle = LightingModule.getPhase() === 'night' && (Date.now() - lastActivity) > 45000;

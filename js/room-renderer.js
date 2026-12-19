@@ -171,6 +171,7 @@ export const RoomRenderer = (() => {
             <circle class="snow-flake" cx="248" cy="134" r="2.0" style="animation-delay:1.1s" />
             <circle class="snow-flake snow-slow" cx="312" cy="136" r="2.2" style="animation-delay:2.7s" />
           </g>
+          <g id="window-ambient-fx" pointer-events="none"></g>
         </g>
         <polygon points="212,136 246,136 204,248 204,196" fill="#ffffff" opacity="0.18" pointer-events="none" />
         <rect x="200" y="130" width="160" height="202" rx="10" fill="none" stroke="url(#wood-frame-grad)" stroke-width="11" />

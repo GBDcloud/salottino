@@ -776,6 +776,77 @@ body.phase-night .rain-drop.rain-bg { stroke: #90b0d6; }
 .butterfly-anim { animation: butterflyGlide 4.2s ease-in-out forwards; }
 .butterfly-wing { transform-box: fill-box; transform-origin: center; animation: wingFlap 0.24s ease-in-out infinite; }
 
+/* ---- Window Birds, Sill Sparrow, Lamp Moth & Wind Leaves/Petals ---- */
+@keyframes skyBirdGlide {
+  0%   { opacity: 0; transform: translate(368px, var(--by, 180px)) scale(var(--bs, 1)); }
+  12%  { opacity: 0.72; }
+  50%  { transform: translate(275px, calc(var(--by, 180px) - 10px)) scale(var(--bs, 1)); }
+  88%  { opacity: 0.68; }
+  100% { opacity: 0; transform: translate(186px, calc(var(--by, 180px) - 4px)) scale(var(--bs, 1)); }
+}
+@keyframes birdWingBob {
+  0%, 100% { transform: scaleY(1); }
+  50%      { transform: scaleY(-0.55); }
+}
+.sky-bird-anim { animation: skyBirdGlide var(--bdur, 5.2s) ease-in-out forwards; }
+.sky-bird-wing { transform-box: fill-box; transform-origin: center bottom; animation: birdWingBob 0.48s ease-in-out infinite; }
+
+@keyframes sillBirdVisit {
+  0%   { opacity: 0; transform: translate(200px, 272px) scale(0.85); }
+  14%  { opacity: 1; transform: translate(240px, 326px) scale(1); }
+  26%  { transform: translate(240px, 326px) scale(1); }
+  30%  { transform: translate(245px, 320px) scale(1); }
+  34%  { transform: translate(248px, 326px) scale(1); }
+  52%  { transform: translate(248px, 326px) scale(1); }
+  56%  { transform: translate(248px, 322px) scale(1); }
+  60%  { transform: translate(248px, 326px) scale(1); }
+  80%  { opacity: 1; transform: translate(248px, 326px) scale(1); }
+  100% { opacity: 0; transform: translate(212px, 268px) scale(0.82); }
+}
+@keyframes sillBirdHead {
+  0%, 28%, 100% { transform: rotate(0deg); }
+  38%, 48%      { transform: rotate(-14deg); }
+  62%, 74%      { transform: rotate(12deg); }
+}
+@keyframes chirpNote {
+  0%, 40%  { opacity: 0; transform: translate(6px, -12px) scale(0.5); }
+  52%      { opacity: 0.9; transform: translate(12px, -24px) scale(1); }
+  74%      { opacity: 0; transform: translate(18px, -36px) scale(0.85); }
+  100%     { opacity: 0; }
+}
+.sill-bird-anim { animation: sillBirdVisit 5.6s ease-in-out forwards; }
+.sill-bird-head { transform-box: fill-box; transform-origin: center bottom; animation: sillBirdHead 5.6s ease-in-out forwards; }
+.sill-bird-note { animation: chirpNote 5.6s ease-in-out forwards; }
+
+@keyframes mothOrbit {
+  0%   { opacity: 0; transform: translate(398px, 304px) scale(0.75); }
+  14%  { opacity: 0.92; transform: translate(342px, 342px) scale(1); }
+  28%  { transform: translate(268px, 358px) scale(0.92); }
+  44%  { transform: translate(332px, 372px) scale(1.02); }
+  60%  { transform: translate(264px, 340px) scale(0.94); }
+  76%  { opacity: 0.88; transform: translate(344px, 336px) scale(1); }
+  100% { opacity: 0; transform: translate(398px, 282px) scale(0.7); }
+}
+@keyframes mothFlap {
+  0%, 100% { transform: scaleX(1); }
+  50%      { transform: scaleX(0.35); }
+}
+.moth-anim { animation: mothOrbit 5.8s ease-in-out forwards; }
+.moth-wing { transform-box: fill-box; transform-origin: center; animation: mothFlap 0.16s ease-in-out infinite; }
+
+@keyframes windLeafDrift {
+  0%   { opacity: 0; transform: translate(372px, var(--ly, 165px)) rotate(0deg); }
+  14%  { opacity: 0.88; }
+  48%  { transform: translate(282px, calc(var(--ly, 165px) + 34px)) rotate(var(--lr, 145deg)); }
+  84%  { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(188px, calc(var(--ly, 165px) + 66px)) rotate(calc(var(--lr, 145deg) * 2.1)); }
+}
+.wind-leaf-anim {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: windLeafDrift var(--ldur, 4.6s) ease-in-out var(--ldelay, 0s) forwards;
+}
+
 @keyframes streetRefSweep {
   0%, 100% { opacity: 0; transform: translateX(-28px); }
   45%, 65% { opacity: 0.16; transform: translateX(26px); }
